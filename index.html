@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeoLan Digital — Buchhaltung 2026</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #6366f1;
+    --accent2: #818cf8;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f59e0b;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── Header ─────────────────────────────────────────── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo h1 { font-size: 17px; font-weight: 700; }
+  .logo span { color: var(--text-muted); font-size: 12px; display: block; font-weight: 400; }
+  .header-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ── Tabs ────────────────────────────────────────────── */
+  .tabs {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 12px 16px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+  /* ── Main ────────────────────────────────────────────── */
+  main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── KPI Cards ───────────────────────────────────────── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.red::before { background: var(--red); }
+  .kpi-card.orange::before { background: var(--orange); }
+  .kpi-card.purple::before { background: var(--accent); }
+  .kpi-label { color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .kpi-value { font-size: 24px; font-weight: 700; }
+  .kpi-value.red { color: var(--red); }
+  .kpi-value.green { color: var(--green); }
+  .kpi-value.orange { color: var(--orange); }
+  .kpi-sub { color: var(--text-muted); font-size: 11px; margin-top: 4px; }
+
+  /* ── Chart ───────────────────────────────────────────── */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .chart-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; color: var(--text-dim); }
+  .chart-container {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 160px;
+    padding-bottom: 24px;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+  .chart-month {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .chart-bars { display: flex; gap: 3px; align-items: flex-end; width: 100%; justify-content: center; }
+  .bar { width: 14px; border-radius: 3px 3px 0 0; min-height: 2px; transition: all 0.3s; }
+  .bar.income { background: var(--green); opacity: 0.8; }
+  .bar.expense { background: var(--red); opacity: 0.7; }
+  .chart-label { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+  .chart-legend { display: flex; gap: 16px; margin-top: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+  .legend-dot.income { background: var(--green); }
+  .legend-dot.expense { background: var(--red); }
+
+  /* ── Tables ──────────────────────────────────────────── */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .section-title { font-size: 16px; font-weight: 700; }
+  .btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 16px;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .btn-outline:hover { background: var(--surface2); border-color: var(--accent); color: var(--accent2); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-green { background: var(--green); }
+  .btn-green:hover { background: #059669; }
+
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--surface2); }
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  td { padding: 12px 16px; border-top: 1px solid var(--border); vertical-align: middle; }
+  tr:hover td { background: rgba(99,102,241,0.04); }
+  .amount-positive { color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .amount-negative { color: var(--red); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .amount-neutral { color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: rgba(16,185,129,0.15); color: var(--green); }
+  .badge-yellow { background: rgba(245,158,11,0.15); color: var(--orange); }
+  .badge-blue { background: rgba(99,102,241,0.15); color: var(--accent2); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+  .badge-gray { background: rgba(100,116,139,0.15); color: var(--text-muted); }
+  .badge-purple { background: rgba(139,92,246,0.15); color: #a78bfa; }
+
+  /* ── Modal ───────────────────────────────────────────── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 500px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    padding: 10px 12px;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+  /* ── EÜR ─────────────────────────────────────────────── */
+  .eur-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+  .eur-header { text-align: center; margin-bottom: 32px; }
+  .eur-header h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+  .eur-header p { color: var(--text-muted); margin-top: 4px; }
+  .eur-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .eur-line:last-child { border-bottom: none; }
+  .eur-line.total {
+    border-top: 2px solid var(--border);
+    border-bottom: none;
+    padding-top: 16px;
+    margin-top: 8px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .eur-line.section-header-line {
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: none;
+    padding-bottom: 4px;
+  }
+  .eur-section { margin-bottom: 24px; }
+  .eur-categories { background: var(--surface2); border-radius: 8px; padding: 16px; margin-top: 24px; }
+  .eur-cat-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+  }
+  .eur-cat-item:last-child { border-bottom: none; }
+  .eur-controls { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; flex-wrap: wrap; }
+  .eur-controls select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    padding: 8px 12px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* ── Export Tab ──────────────────────────────────────── */
+  .export-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .export-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .export-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .export-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 16px; }
+  .export-icon { font-size: 28px; margin-bottom: 12px; }
+
+  /* ── Print ───────────────────────────────────────────── */
+  @media print {
+    body { background: white; color: black; }
+    header, .tabs, .eur-controls, .btn, .modal-overlay { display: none !important; }
+    .tab-content { display: block !important; }
+    .eur-container { background: white; border: none; color: black; }
+    .kpi-grid, .chart-card, .table-wrap, .export-grid { display: none; }
+    #tab-eur { display: block !important; }
+    .eur-line { border-color: #ccc; }
+    .eur-line.total { border-color: #333; color: black; }
+    .eur-header h2 { color: black; }
+    .eur-categories { background: #f5f5f5; }
+    .amount-negative { color: #c00 !important; }
+    .amount-positive { color: #070 !important; }
+  }
+
+  /* ── Misc ────────────────────────────────────────────── */
+  .info-box {
+    background: rgba(99,102,241,0.1);
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--accent2);
+    margin-bottom: 16px;
+  }
+  .text-muted { color: var(--text-muted); }
+  .mt-16 { margin-top: 16px; }
+  code { font-family: 'SF Mono', 'Fira Code', monospace; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">📊</div>
+    <div>
+      <h1>LeoLan Digital</h1>
+      <span>Buchhaltung &amp; EÜR</span>
+    </div>
+  </div>
+  <div class="header-badge" id="headerDate">GJ 2026</div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('overview',this)">📊 Übersicht</button>
+  <button class="tab-btn" onclick="switchTab('income',this)">📥 Einnahmen</button>
+  <button class="tab-btn" onclick="switchTab('expenses',this)">📤 Ausgaben</button>
+  <button class="tab-btn" onclick="switchTab('invoices',this)">🧾 Rechnungen</button>
+  <button class="tab-btn" onclick="switchTab('eur',this)">📈 EÜR</button>
+  <button class="tab-btn" onclick="switchTab('export',this)">📄 Export</button>
+</nav>
+
+<main>
+
+<!-- ════════════════════════════════ TAB: ÜBERSICHT -->
+<div id="tab-overview" class="tab-content active">
+  <div class="kpi-grid">
+    <div class="kpi-card green">
+      <div class="kpi-label">Einnahmen (April)</div>
+      <div class="kpi-value green" id="kpi-income">€0,00</div>
+      <div class="kpi-sub">8 Rechnungen (Testkonten)</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Ausgaben (April)</div>
+      <div class="kpi-value red" id="kpi-expenses">—</div>
+      <div class="kpi-sub" id="kpi-expenses-sub">Wird berechnet…</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Cashflow (April)</div>
+      <div class="kpi-value" id="kpi-cashflow">—</div>
+      <div class="kpi-sub">Einnahmen − Ausgaben</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">Umsatzsteuer</div>
+      <div class="kpi-value" style="color:var(--text-dim)">€0,00</div>
+      <div class="kpi-sub">Kleinunternehmer §19</div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Einnahmen vs. Ausgaben — letzte 6 Monate</div>
+    <div class="chart-container" id="barChart"></div>
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot income"></div>Einnahmen</div>
+      <div class="legend-item"><div class="legend-dot expense"></div>Ausgaben</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card purple">
+      <div class="kpi-label">Offene Rechnungen</div>
+      <div class="kpi-value" id="kpi-open-inv">—</div>
+      <div class="kpi-sub" id="kpi-open-inv-sub">LD-2026-xxxx</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">API-Kosten (April)</div>
+      <div class="kpi-value red" id="kpi-api">—</div>
+      <div class="kpi-sub">Anthropic + OpenAI</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Transaktionen gesamt</div>
+      <div class="kpi-value" id="kpi-total-tx">—</div>
+      <div class="kpi-sub">Einnahmen + Ausgaben</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Steuerlast (est.)</div>
+      <div class="kpi-value" style="color:var(--text-dim)">€0,00</div>
+      <div class="kpi-sub">Gewinn negativ → keine ESt</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ TAB: EINNAHMEN -->
+<div id="tab-income" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">📥 Einnahmen</div>
+    <button class="btn" onclick="openModal('income')">+ Einnahme hinzufügen</button>
+  </div>
+  <div class="info-box">
+    ℹ️ Alle 8 Rechnungen (LD-2026-0087–0094) wurden über Testkonten ausgestellt. Betrag je Rechnung: €0,00.
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Datum</th><th>Rechnungsnr.</th><th>Beschreibung</th>
+          <th>Netto</th><th>USt</th><th>Brutto</th>
+          <th>Kategorie</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="incomeBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ TAB: AUSGABEN -->
+<div id="tab-expenses" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">📤 Ausgaben</div>
+    <button class="btn" onclick="openModal('expense')">+ Ausgabe hinzufügen</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Datum</th><th>Beschreibung</th><th>Anbieter</th>
+          <th>Original</th><th>EUR</th><th>Kategorie</th>
+          <th>Aktionen</th>
+        </tr>
+      </thead>
+      <tbody id="expenseBody"></tbody>
+    </table>
+  </div>
+  <div class="info-box mt-16" id="expenseSummaryBox"></div>
+</div>
+
+<!-- ════════════════════════════════ TAB: RECHNUNGEN -->
+<div id="tab-invoices" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">🧾 Rechnungen 2026</div>
+    <button class="btn" onclick="openModal('income')">+ Rechnung erfassen</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nr.</th><th>Datum</th><th>Kunde</th>
+          <th>Betrag</th><th>Kategorie</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="invoiceBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ TAB: EÜR -->
+<div id="tab-eur" class="tab-content">
+  <div class="eur-controls">
+    <select id="eurYear" onchange="renderEUR()">
+      <option value="2026">2026</option>
+    </select>
+    <select id="eurMonth" onchange="renderEUR()">
+      <option value="all">Gesamtjahr</option>
+      <option value="1">Januar</option><option value="2">Februar</option>
+      <option value="3">März</option><option value="4" selected>April</option>
+      <option value="5">Mai</option><option value="6">Juni</option>
+      <option value="7">Juli</option><option value="8">August</option>
+      <option value="9">September</option><option value="10">Oktober</option>
+      <option value="11">November</option><option value="12">Dezember</option>
+    </select>
+    <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Als PDF drucken</button>
+  </div>
+  <div class="eur-container" id="eurContainer"></div>
+</div>
+
+<!-- ════════════════════════════════ TAB: EXPORT -->
+<div id="tab-export" class="tab-content">
+  <div class="section-title" style="margin-bottom:20px">📄 Datenexport</div>
+  <div class="export-grid">
+    <div class="export-card">
+      <div class="export-icon">📊</div>
+      <h3>Ausgaben als CSV</h3>
+      <p>Alle Ausgaben inkl. Datum, Anbieter, Betrag (Original + EUR) und Kategorie.</p>
+      <button class="btn btn-green" onclick="exportCSV('expenses')">⬇ CSV herunterladen</button>
+    </div>
+    <div class="export-card">
+      <div class="export-icon">📥</div>
+      <h3>Einnahmen als CSV</h3>
+      <p>Alle Einnahmen inkl. Rechnungsnummer, Betrag und Status.</p>
+      <button class="btn btn-green" onclick="exportCSV('income')">⬇ CSV herunterladen</button>
+    </div>
+    <div class="export-card">
+      <div class="export-icon">📋</div>
+      <h3>Alle Transaktionen</h3>
+      <p>Kompletter Datensatz: Einnahmen und Ausgaben in einer CSV.</p>
+      <button class="btn btn-outline" onclick="exportCSV('all')">⬇ Gesamt-CSV</button>
+    </div>
+    <div class="export-card">
+      <div class="export-icon">📈</div>
+      <h3>EÜR 2026 als PDF</h3>
+      <p>Einnahmen-Überschuss-Rechnung für Gesamtjahr oder Monat.</p>
+      <button class="btn" onclick="printEUR()">🖨️ EÜR drucken</button>
+    </div>
+    <div class="export-card">
+      <div class="export-icon">💾</div>
+      <h3>Datensicherung (JSON)</h3>
+      <p>Vollständige Datensicherung aller Einnahmen und Ausgaben als JSON.</p>
+      <button class="btn btn-outline" onclick="exportJSON()">⬇ JSON exportieren</button>
+    </div>
+    <div class="export-card">
+      <div class="export-icon">🗒️</div>
+      <h3>Seite drucken</h3>
+      <p>Aktuelle Ansicht als Druckversion (PDF).</p>
+      <button class="btn btn-outline" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h3 id="modalTitle">Eintrag</h3>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// CONSTANTS
+// ─────────────────────────────────────────
+const EUR_USD_RATE = 1.08;
+
+const INITIAL_EXPENSES = [
+  { id:'e1', date:'2026-04-28', desc:'Claude API Invoice #2233-7925',  vendor:'Anthropic',       amount_usd:250.00,   amount_eur:null, category:'Software/API' },
+  { id:'e2', date:'2026-04-28', desc:'Claude API Invoice #2680-1637',  vendor:'Anthropic',       amount_usd:20.00,    amount_eur:null, category:'Software/API' },
+  { id:'e3', date:'2026-04-27', desc:'Claude API (mehrere Rechnungen)',vendor:'Anthropic',       amount_usd:5345.38,  amount_eur:null, category:'Software/API' },
+  { id:'e4', date:'2026-04-27', desc:'GPT-4o API Credits',             vendor:'OpenAI',          amount_usd:97.24,    amount_eur:null, category:'Software/API' },
+  { id:'e5', date:'2026-04-12', desc:'EAS Build Credits',              vendor:'Expo',            amount_usd:19.00,    amount_eur:null, category:'Entwicklung'  },
+  { id:'e6', date:'2026-04-01', desc:'Google Workspace leolan.net',    vendor:'Google',          amount_usd:null,     amount_eur:16.20,category:'Software/SaaS'},
+  { id:'e7', date:'2026-04-23', desc:'IHK Stellungnahme',              vendor:'IHK Dresden',     amount_usd:null,     amount_eur:null, category:'Behörden/Beratung' },
+  { id:'e8', date:'2026-04-17', desc:'Gewerbeanzeige GEWANZ-20260417', vendor:'Gewerbeamt Dresden',amount_usd:null,   amount_eur:null, category:'Behörden'     },
+];
+
+const INITIAL_INCOME = [
+  { id:'i1',date:'2026-04-10',invoice:'LD-2026-0087',desc:'Webentwicklung (Testkonto)',        customer:'Testkunde 1',amount_net:0,ust:0,amount_gross:0,category:'Webentwicklung',   status:'offen'},
+  { id:'i2',date:'2026-04-11',invoice:'LD-2026-0088',desc:'App-Entwicklung (Testkonto)',       customer:'Testkunde 2',amount_net:0,ust:0,amount_gross:0,category:'App-Entwicklung',  status:'offen'},
+  { id:'i3',date:'2026-04-12',invoice:'LD-2026-0089',desc:'Beratungsleistung (Testkonto)',     customer:'Testkunde 3',amount_net:0,ust:0,amount_gross:0,category:'Beratung',          status:'offen'},
+  { id:'i4',date:'2026-04-14',invoice:'LD-2026-0090',desc:'SEO & Marketing (Testkonto)',       customer:'Testkunde 4',amount_net:0,ust:0,amount_gross:0,category:'Marketing',         status:'offen'},
+  { id:'i5',date:'2026-04-16',invoice:'LD-2026-0091',desc:'KI-Integration (Testkonto)',        customer:'Testkunde 5',amount_net:0,ust:0,amount_gross:0,category:'KI/Automatisierung',status:'offen'},
+  { id:'i6',date:'2026-04-18',invoice:'LD-2026-0092',desc:'API-Entwicklung (Testkonto)',       customer:'Testkunde 6',amount_net:0,ust:0,amount_gross:0,category:'Entwicklung',       status:'offen'},
+  { id:'i7',date:'2026-04-21',invoice:'LD-2026-0093',desc:'Dashboard-Entwicklung (Testkonto)',customer:'Testkunde 7',amount_net:0,ust:0,amount_gross:0,category:'Entwicklung',       status:'offen'},
+  { id:'i8',date:'2026-04-25',invoice:'LD-2026-0094',desc:'Automatisierung n8n (Testkonto)',   customer:'Testkunde 8',amount_net:0,ust:0,amount_gross:0,category:'KI/Automatisierung',status:'offen'},
+];
+
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+function loadState() {
+  try {
+    const s = localStorage.getItem('leolan_buch_v2');
+    if (s) return JSON.parse(s);
+  } catch(e) {}
+  return { expenses:[...INITIAL_EXPENSES], income:[...INITIAL_INCOME] };
+}
+function saveState() {
+  localStorage.setItem('leolan_buch_v2', JSON.stringify(state));
+}
+let state = loadState();
+
+// ─────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────
+function eurAmt(e) {
+  if (e.amount_eur !== null && e.amount_eur !== undefined) return e.amount_eur;
+  if (e.amount_usd !== null && e.amount_usd !== undefined) return e.amount_usd / EUR_USD_RATE;
+  return null;
+}
+function fmtE(v) {
+  if (v === null || v === undefined) return '<span class="text-muted">—</span>';
+  return '€' + v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtOrig(e) {
+  if (e.amount_usd !== null && e.amount_usd !== undefined)
+    return '<span style="color:var(--orange)">$'+e.amount_usd.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span>';
+  if (e.amount_eur !== null && e.amount_eur !== undefined)
+    return fmtE(e.amount_eur);
+  return '<span class="text-muted">n/a</span>';
+}
+function catBadge(c) {
+  const m={'Software/API':'blue','Software/SaaS':'blue','Entwicklung':'purple',
+    'Behörden/Beratung':'yellow','Behörden':'yellow','Webentwicklung':'green',
+    'App-Entwicklung':'green','Beratung':'yellow','Marketing':'blue','KI/Automatisierung':'blue'};
+  return `<span class="badge badge-${m[c]||'gray'}">${c}</span>`;
+}
+function statusBadge(s) {
+  const m={bezahlt:'green',offen:'yellow','überfällig':'red',storniert:'gray'};
+  return `<span class="badge badge-${m[s]||'gray'}">${s}</span>`;
+}
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function totalExp() {
+  return state.expenses.reduce((s,e)=>{const v=eurAmt(e);return v!==null?s+v:s;},0);
+}
+function totalInc() {
+  return state.income.reduce((s,i)=>s+(i.amount_gross||0),0);
+}
+
+// ─────────────────────────────────────────
+// TAB SWITCHING
+// ─────────────────────────────────────────
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (tab === 'eur') renderEUR();
+}
+
+// ─────────────────────────────────────────
+// OVERVIEW
+// ─────────────────────────────────────────
+function renderOverview() {
+  const tExp = totalExp();
+  const tInc = totalInc();
+  const cf   = tInc - tExp;
+
+  document.getElementById('kpi-income').textContent = '€' + tInc.toLocaleString('de-DE',{minimumFractionDigits:2});
+  document.getElementById('kpi-expenses').textContent = tExp > 0 ? '−€'+tExp.toLocaleString('de-DE',{minimumFractionDigits:2}) : '—';
+  document.getElementById('kpi-expenses-sub').textContent = state.expenses.length + ' Transaktionen';
+  const cfEl = document.getElementById('kpi-cashflow');
+  cfEl.textContent = (cf < 0 ? '−' : '') + '€' + Math.abs(cf).toLocaleString('de-DE',{minimumFractionDigits:2});
+  cfEl.className = 'kpi-value ' + (cf >= 0 ? 'green' : 'red');
+
+  const apiCost = state.expenses.filter(e=>e.category==='Software/API').reduce((s,e)=>{const v=eurAmt(e);return v!==null?s+v:s;},0);
+  document.getElementById('kpi-api').textContent = apiCost > 0 ? '−€'+apiCost.toLocaleString('de-DE',{minimumFractionDigits:2}) : '—';
+
+  const openInv = state.income.filter(i=>i.status==='offen').length;
+  document.getElementById('kpi-open-inv').textContent = openInv;
+  document.getElementById('kpi-open-inv-sub').textContent = openInv === 0 ? 'Keine offenen Rechnungen' : `${openInv} offen`;
+
+  document.getElementById('kpi-total-tx').textContent = state.expenses.length + state.income.length;
+
+  renderChart();
+}
+
+function renderChart() {
+  const months = ['Nov','Dez','Jan','Feb','Mär','Apr'];
+  const data = [{inc:0,exp:0},{inc:0,exp:0},{inc:0,exp:0},{inc:0,exp:0},{inc:0,exp:0},{inc:totalInc(),exp:totalExp()}];
+  const maxV = Math.max(...data.map(d=>Math.max(d.inc,d.exp)),1);
+  const H = 130;
+  document.getElementById('barChart').innerHTML = months.map((m,i)=>{
+    const incH = Math.max((data[i].inc/maxV)*H, data[i].inc>0?4:0);
+    const expH = Math.max((data[i].exp/maxV)*H, data[i].exp>0?4:0);
+    return `<div class="chart-month">
+      <div class="chart-bars">
+        <div class="bar income" style="height:${incH}px" title="Einnahmen €${data[i].inc.toFixed(2)}"></div>
+        <div class="bar expense" style="height:${expH}px" title="Ausgaben €${data[i].exp.toFixed(2)}"></div>
+      </div>
+      <div class="chart-label">${m}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────
+// INCOME
+// ─────────────────────────────────────────
+function renderIncome() {
+  document.getElementById('incomeBody').innerHTML = state.income.length === 0
+    ? '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted)">Keine Einnahmen erfasst</td></tr>'
+    : state.income.map(i=>`
+      <tr>
+        <td class="text-muted">${fmtDate(i.date)}</td>
+        <td><code style="font-size:12px;color:var(--accent2)">${i.invoice}</code></td>
+        <td>${i.desc}</td>
+        <td class="amount-neutral">${fmtE(i.amount_net)}</td>
+        <td class="text-muted">${i.ust > 0 ? fmtE(i.ust) : '<span style="font-size:11px">§19 UStG</span>'}</td>
+        <td class="${i.amount_gross>0?'amount-positive':'amount-neutral'}">${fmtE(i.amount_gross)}</td>
+        <td>${catBadge(i.category)}</td>
+        <td>${statusBadge(i.status)}</td>
+      </tr>`).join('');
+}
+
+// ─────────────────────────────────────────
+// EXPENSES
+// ─────────────────────────────────────────
+function renderExpenses() {
+  document.getElementById('expenseBody').innerHTML = state.expenses.map(e=>{
+    const ev = eurAmt(e);
+    return `<tr>
+      <td class="text-muted">${fmtDate(e.date)}</td>
+      <td>${e.desc}</td>
+      <td style="color:var(--text-dim)">${e.vendor}</td>
+      <td>${fmtOrig(e)}</td>
+      <td class="amount-negative">${ev!==null?'−'+fmtE(ev):'<span class="text-muted">n/a</span>'}</td>
+      <td>${catBadge(e.category)}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="deleteExpense('${e.id}')">🗑</button></td>
+    </tr>`;
+  }).join('');
+
+  const tExp = totalExp();
+  const apiCost = state.expenses.filter(e=>e.category==='Software/API').reduce((s,e)=>{const v=eurAmt(e);return v!==null?s+v:s;},0);
+  const noAmt = state.expenses.filter(e=>eurAmt(e)===null).length;
+  document.getElementById('expenseSummaryBox').innerHTML =
+    `💰 Gesamt: <strong>${fmtE(tExp).replace(/<[^>]+>/g,'')}</strong> &nbsp;|&nbsp; ` +
+    `API: <strong>${fmtE(apiCost).replace(/<[^>]+>/g,'')}</strong> &nbsp;|&nbsp; ` +
+    `USD→EUR @ 1 USD ≈ ${(1/EUR_USD_RATE).toFixed(4)} EUR` +
+    (noAmt > 0 ? ` &nbsp;|&nbsp; ⚠ ${noAmt} Pos. ohne Betrag` : '');
+}
+
+function deleteExpense(id) {
+  if (!confirm('Ausgabe wirklich löschen?')) return;
+  state.expenses = state.expenses.filter(e=>e.id!==id);
+  saveState();
+  renderExpenses();
+  renderOverview();
+}
+
+// ─────────────────────────────────────────
+// INVOICES
+// ─────────────────────────────────────────
+function renderInvoices() {
+  document.getElementById('invoiceBody').innerHTML = state.income.map(i=>`
+    <tr>
+      <td><code style="font-size:12px;color:var(--accent2)">${i.invoice}</code></td>
+      <td class="text-muted">${fmtDate(i.date)}</td>
+      <td>${i.customer||'—'}</td>
+      <td class="${i.amount_gross>0?'amount-positive':'amount-neutral'}">${fmtE(i.amount_gross)}</td>
+      <td>${catBadge(i.category)}</td>
+      <td>${statusBadge(i.status)}</td>
+    </tr>`).join('');
+}
+
+// ─────────────────────────────────────────
+// EÜR
+// ─────────────────────────────────────────
+function renderEUR() {
+  const year  = document.getElementById('eurYear').value;
+  const month = document.getElementById('eurMonth').value;
+  const mNames= ['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+  const filt = item => {
+    const d = item.date.split('-');
+    if (d[0] !== year) return false;
+    if (month !== 'all' && parseInt(d[1]) !== parseInt(month)) return false;
+    return true;
+  };
+
+  const fExp = state.expenses.filter(filt);
+  const fInc = state.income.filter(filt);
+
+  const incTotal = fInc.reduce((s,i)=>s+(i.amount_gross||0),0);
+  const expTotal = fExp.reduce((s,e)=>{const v=eurAmt(e);return v!==null?s+v:s;},0);
+  const profit   = incTotal - expTotal;
+  const period   = month === 'all' ? `Gesamtjahr ${year}` : `${mNames[parseInt(month)]} ${year}`;
+
+  const catMap = {};
+  fExp.forEach(e=>{const v=eurAmt(e);if(v!==null)catMap[e.category]=(catMap[e.category]||0)+v;});
+
+  const catRows = Object.entries(catMap).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>
+    `<div class="eur-cat-item"><span>• ${cat}</span><span class="amount-negative">−${fmtE(val).replace(/<[^>]+>/g,'')}</span></div>`
+  ).join('');
+
+  const noAmt = fExp.filter(e=>eurAmt(e)===null).length;
+
+  document.getElementById('eurContainer').innerHTML = `
+    <div class="eur-header">
+      <h2>EINNAHMEN-ÜBERSCHUSS-RECHNUNG</h2>
+      <p>LeoLan Digital — ${period} — Kleinunternehmer gem. §19 UStG</p>
+    </div>
+
+    <div class="eur-section">
+      <div class="eur-line section-header-line"><span>A. BETRIEBSEINNAHMEN</span></div>
+      <div class="eur-line"><span>Umsatzerlöse (netto)</span><span class="${incTotal>0?'amount-positive':'amount-neutral'}">${fmtE(incTotal).replace(/<[^>]+>/g,'')}</span></div>
+      <div class="eur-line"><span>Umsatzsteuer (§19 UStG — keine Pflicht)</span><span class="text-muted">€0,00</span></div>
+      <div class="eur-line" style="font-weight:700"><span>Summe Einnahmen</span><span>${fmtE(incTotal).replace(/<[^>]+>/g,'')}</span></div>
+    </div>
+
+    <div class="eur-section">
+      <div class="eur-line section-header-line"><span>B. BETRIEBSAUSGABEN</span></div>
+      <div class="eur-line"><span>Software &amp; API-Kosten (Anthropic, OpenAI)</span><span class="amount-negative">−${fmtE(catMap['Software/API']||0).replace(/<[^>]+>/g,'')}</span></div>
+      <div class="eur-line"><span>Software &amp; SaaS (Google Workspace etc.)</span><span class="amount-negative">−${fmtE(catMap['Software/SaaS']||0).replace(/<[^>]+>/g,'')}</span></div>
+      <div class="eur-line"><span>Entwicklungskosten (Expo EAS etc.)</span><span class="amount-negative">−${fmtE(catMap['Entwicklung']||0).replace(/<[^>]+>/g,'')}</span></div>
+      <div class="eur-line"><span>Behörden &amp; Beratung (IHK, Gewerbeamt)</span><span class="${(catMap['Behörden/Beratung']||0)+(catMap['Behörden']||0)>0?'amount-negative':'text-muted'}">
+        ${((catMap['Behörden/Beratung']||0)+(catMap['Behörden']||0))>0
+          ?'−'+fmtE((catMap['Behörden/Beratung']||0)+(catMap['Behörden']||0)).replace(/<[^>]+>/g,'')
+          :'€0,00 (Belege ausstehend)'}
+      </span></div>
+      ${noAmt > 0 ? `<div class="eur-line"><span style="color:var(--orange)">⚠ ${noAmt} Position(en) ohne Betrag (noch offen)</span><span class="text-muted">n/a</span></div>` : ''}
+      <div class="eur-line" style="font-weight:700"><span>Summe Ausgaben</span><span class="amount-negative">−${fmtE(expTotal).replace(/<[^>]+>/g,'')}</span></div>
+    </div>
+
+    <div class="eur-line total">
+      <span>${profit >= 0 ? '✅ Überschuss (Gewinn)' : '⚠️ Überschuss (Verlust)'}</span>
+      <span class="${profit>=0?'amount-positive':'amount-negative'}">${profit<0?'−':''}${fmtE(Math.abs(profit)).replace(/<[^>]+>/g,'')}</span>
+    </div>
+
+    <div class="eur-categories">
+      <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text-dim)">Ausgaben nach Kategorie</div>
+      ${catRows || '<div class="text-muted" style="font-size:13px;padding:8px 0">Keine Ausgaben im gewählten Zeitraum</div>'}
+    </div>
+
+    <div style="margin-top:24px;padding:16px;background:var(--surface2);border-radius:8px;font-size:12px;color:var(--text-muted);line-height:1.8">
+      <strong>📌 Hinweise:</strong><br>
+      • USD-Beträge umgerechnet zum Kurs 1 USD ≈ ${(1/EUR_USD_RATE).toFixed(4)} EUR (Näherung April 2026)<br>
+      • Positionen IHK &amp; Gewerbeamt: Beträge noch nicht vollständig bekannt<br>
+      • Kleinunternehmer gem. §19 UStG → keine Umsatzsteuerausweisung<br>
+      • Diese EÜR dient als interne Übersicht. Bitte Steuerberater für offizielle Steuererklärung konsultieren.
+    </div>`;
+}
+
+// ─────────────────────────────────────────
+// MODAL
+// ─────────────────────────────────────────
+function openModal(type) {
+  const title = document.getElementById('modalTitle');
+  const body  = document.getElementById('modalBody');
+
+  if (type === 'expense') {
+    title.textContent = '📤 Ausgabe hinzufügen';
+    body.innerHTML = `
+      <div class="form-row">
+        <div class="form-group"><label>Datum</label>
+          <input type="date" id="f-date" value="${new Date().toISOString().split('T')[0]}"></div>
+        <div class="form-group"><label>Kategorie</label>
+          <select id="f-cat">
+            <option>Software/API</option><option>Software/SaaS</option>
+            <option>Entwicklung</option><option>Behörden/Beratung</option>
+            <option>Behörden</option><option>Marketing</option>
+            <option>Büro</option><option>Sonstiges</option>
+          </select></div>
+      </div>
+      <div class="form-group"><label>Beschreibung</label>
+        <input type="text" id="f-desc" placeholder="z.B. Anthropic API Invoice #…"></div>
+      <div class="form-group"><label>Anbieter</label>
+        <input type="text" id="f-vendor" placeholder="z.B. Anthropic"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Betrag</label>
+          <input type="number" id="f-amount" step="0.01" min="0" placeholder="0.00"></div>
+        <div class="form-group"><label>Währung</label>
+          <select id="f-currency"><option value="eur">EUR (€)</option><option value="usd">USD ($)</option></select></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">Abbrechen</button>
+        <button class="btn" onclick="saveExpense()">💾 Speichern</button>
+      </div>`;
+  } else {
+    const nextN = String(state.income.length + 87).padStart(4,'0');
+    title.textContent = '📥 Einnahme / Rechnung erfassen';
+    body.innerHTML = `
+      <div class="form-row">
+        <div class="form-group"><label>Datum</label>
+          <input type="date" id="f-date" value="${new Date().toISOString().split('T')[0]}"></div>
+        <div class="form-group"><label>Rechnungsnummer</label>
+          <input type="text" id="f-inv" value="LD-2026-${nextN}"></div>
+      </div>
+      <div class="form-group"><label>Beschreibung</label>
+        <input type="text" id="f-desc" placeholder="Projekt / Leistung"></div>
+      <div class="form-group"><label>Kunde</label>
+        <input type="text" id="f-cust" placeholder="Kundenname oder Firma"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Betrag Netto (€)</label>
+          <input type="number" id="f-net" step="0.01" min="0" placeholder="0.00"></div>
+        <div class="form-group"><label>Kategorie</label>
+          <select id="f-cat">
+            <option>Webentwicklung</option><option>App-Entwicklung</option>
+            <option>KI/Automatisierung</option><option>Beratung</option>
+            <option>Marketing</option><option>Sonstiges</option>
+          </select></div>
+      </div>
+      <div class="form-group"><label>Status</label>
+        <select id="f-status">
+          <option value="offen">Offen</option>
+          <option value="bezahlt">Bezahlt</option>
+          <option value="überfällig">Überfällig</option>
+        </select></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">Abbrechen</button>
+        <button class="btn" onclick="saveIncome()">💾 Speichern</button>
+      </div>`;
+  }
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target.id==='modalOverlay') closeModal(); }
+
+function saveExpense() {
+  const date   = document.getElementById('f-date').value;
+  const desc   = document.getElementById('f-desc').value.trim();
+  const vendor = document.getElementById('f-vendor').value.trim();
+  const amount = parseFloat(document.getElementById('f-amount').value) || null;
+  const cur    = document.getElementById('f-currency').value;
+  const cat    = document.getElementById('f-cat').value;
+  if (!date || !desc) { alert('Bitte Datum und Beschreibung ausfüllen.'); return; }
+  state.expenses.push({
+    id:'e'+Date.now(), date, desc, vendor, category:cat,
+    amount_usd: cur==='usd' ? amount : null,
+    amount_eur: cur==='eur' ? amount : null
+  });
+  saveState(); closeModal();
+  renderExpenses(); renderOverview();
+}
+
+function saveIncome() {
+  const date = document.getElementById('f-date').value;
+  const desc = document.getElementById('f-desc').value.trim();
+  const inv  = document.getElementById('f-inv').value.trim();
+  const cust = document.getElementById('f-cust').value.trim();
+  const net  = parseFloat(document.getElementById('f-net').value) || 0;
+  const cat  = document.getElementById('f-cat').value;
+  const st   = document.getElementById('f-status').value;
+  if (!date || !desc) { alert('Bitte Datum und Beschreibung ausfüllen.'); return; }
+  state.income.push({
+    id:'i'+Date.now(), date, invoice:inv, desc, customer:cust,
+    amount_net:net, ust:0, amount_gross:net, category:cat, status:st
+  });
+  saveState(); closeModal();
+  renderIncome(); renderInvoices(); renderOverview();
+}
+
+// ─────────────────────────────────────────
+// EXPORT
+// ─────────────────────────────────────────
+function exportCSV(type) {
+  let rows = [];
+  if (type !== 'income') {
+    rows.push(['Typ','Datum','Beschreibung','Anbieter','Betrag (orig.)','Währung','Betrag EUR','Kategorie']);
+    state.expenses.forEach(e=>{
+      const ev = eurAmt(e);
+      rows.push(['Ausgabe',e.date,e.desc,e.vendor,
+        e.amount_usd||e.amount_eur||'',
+        e.amount_usd?'USD':'EUR',
+        ev!==null?ev.toFixed(2):'',
+        e.category]);
+    });
+    if (type==='all') rows.push([]);
+  }
+  if (type !== 'expenses') {
+    rows.push(['Typ','Datum','Rechnungsnr.','Beschreibung','Kunde','Netto EUR','Brutto EUR','Kategorie','Status']);
+    state.income.forEach(i=>rows.push(['Einnahme',i.date,i.invoice,i.desc,i.customer||'',
+      i.amount_net.toFixed(2),i.amount_gross.toFixed(2),i.category,i.status]));
+  }
+  const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `leolan-buchhaltung-${type}-2026.csv`;
+  a.click();
+}
+
+function exportJSON() {
+  const json = JSON.stringify({expenses:state.expenses,income:state.income,exportedAt:new Date().toISOString()},null,2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  a.download = 'leolan-buchhaltung-backup-2026.json';
+  a.click();
+}
+
+function printEUR() {
+  renderEUR();
+  setTimeout(()=>window.print(), 250);
+}
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', ()=>{
+  const now = new Date();
+  document.getElementById('headerDate').textContent =
+    `GJ ${now.getFullYear()} | Stand: ${now.toLocaleDateString('de-DE')}`;
+  renderOverview();
+  renderIncome();
+  renderExpenses();
+  renderInvoices();
+  renderEUR();
+});
+</script>
+</body>
+</html>
