@@ -179,9 +179,11 @@
     color: var(--text-dim);
   }
   .btn-outline:hover { background: var(--surface2); border-color: var(--accent); color: var(--accent2); }
-  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
   .btn-green { background: var(--green); }
   .btn-green:hover { background: #059669; }
+  .btn-red { background: transparent; border: 1px solid rgba(239,68,68,0.3); color: var(--red); }
+  .btn-red:hover { background: rgba(239,68,68,0.1); border-color: var(--red); }
 
   .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
   table { width: 100%; border-collapse: collapse; }
@@ -196,7 +198,7 @@
     font-weight: 600;
     white-space: nowrap;
   }
-  td { padding: 12px 16px; border-top: 1px solid var(--border); vertical-align: middle; }
+  td { padding: 10px 16px; border-top: 1px solid var(--border); vertical-align: middle; }
   tr:hover td { background: rgba(99,102,241,0.04); }
   .amount-positive { color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; }
   .amount-negative { color: var(--red); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -208,6 +210,59 @@
   .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
   .badge-gray { background: rgba(100,116,139,0.15); color: var(--text-muted); }
   .badge-purple { background: rgba(139,92,246,0.15); color: #a78bfa; }
+
+  /* ── Inline Status Select ────────────────────────────── */
+  .status-select {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 8px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .status-select:focus { border-color: var(--accent); }
+  .status-select.s-bezahlt { border-color: rgba(16,185,129,.4); color: var(--green); background: rgba(16,185,129,.08); }
+  .status-select.s-offen { border-color: rgba(245,158,11,.4); color: var(--orange); background: rgba(245,158,11,.08); }
+  .status-select.s-überfällig { border-color: rgba(239,68,68,.4); color: var(--red); background: rgba(239,68,68,.08); }
+  .status-select.s-storniert { border-color: rgba(100,116,139,.4); color: var(--text-muted); background: rgba(100,116,139,.08); }
+
+  /* ── Inline Editable Cells ───────────────────────────── */
+  .editable-cell {
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 2px 4px;
+    margin: -2px -4px;
+    transition: background .15s;
+    position: relative;
+  }
+  .editable-cell:hover {
+    background: rgba(99,102,241,0.1);
+    outline: 1px dashed var(--accent);
+  }
+  .editable-cell:hover::after {
+    content: ' ✎';
+    font-size: 10px;
+    color: var(--accent2);
+    opacity: 0.7;
+  }
+  .editable-cell[contenteditable="true"] {
+    background: var(--surface2);
+    outline: 2px solid var(--accent);
+    padding: 3px 6px;
+    margin: -3px -6px;
+    border-radius: 6px;
+    min-width: 60px;
+    white-space: nowrap;
+    cursor: text;
+  }
+  .editable-cell[contenteditable="true"]:hover::after { display: none; }
+
+  /* ── Actions cell ────────────────────────────────────── */
+  .actions-cell { display: flex; gap: 4px; align-items: center; white-space: nowrap; }
 
   /* ── Modal ───────────────────────────────────────────── */
   .modal-overlay {
@@ -225,7 +280,7 @@
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 28px;
-    width: 500px;
+    width: 540px;
     max-width: 95vw;
     max-height: 90vh;
     overflow-y: auto;
@@ -239,9 +294,11 @@
     margin-bottom: 6px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    font-weight: 600;
   }
   .form-group input,
-  .form-group select {
+  .form-group select,
+  .form-group textarea {
     width: 100%;
     background: var(--surface2);
     border: 1px solid var(--border);
@@ -251,9 +308,12 @@
     padding: 10px 12px;
     transition: border-color 0.15s;
     outline: none;
+    font-family: inherit;
   }
-  .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
   .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
 
   /* ── EÜR ─────────────────────────────────────────────── */
@@ -307,6 +367,27 @@
     outline: none;
     cursor: pointer;
   }
+  .eur-override-panel {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-top: 20px;
+  }
+  .eur-override-panel h4 { font-size: 13px; font-weight: 700; color: var(--orange); margin-bottom: 12px; }
+  .eur-override-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .eur-override-row label { font-size: 12px; color: var(--text-muted); min-width: 180px; }
+  .eur-override-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 13px;
+    padding: 6px 10px;
+    width: 140px;
+    outline: none;
+  }
+  .eur-override-input:focus { border-color: var(--orange); }
 
   /* ── Export Tab ──────────────────────────────────────── */
   .export-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
@@ -315,10 +396,47 @@
   .export-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 16px; }
   .export-icon { font-size: 28px; margin-bottom: 12px; }
 
+  /* ── Settings ────────────────────────────────────────── */
+  .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .section-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+  .input-field {
+    width: 100%; padding: 10px 12px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 14px; margin-top: 4px;
+    outline: none; transition: border-color .15s;
+  }
+  .input-field:focus { border-color: var(--accent); }
+  .input-field[readonly] { opacity: 0.5; cursor: not-allowed; }
+  .settings-label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .settings-grid { grid-template-columns: 1fr; } }
+
+  /* ── Categories ──────────────────────────────────────── */
+  .cat-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .cat-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 4px 12px; font-size: 13px; color: var(--text-dim);
+  }
+  .cat-tag-remove {
+    background: none; border: none; color: var(--text-muted);
+    cursor: pointer; font-size: 14px; line-height: 1; padding: 0;
+    transition: color .15s;
+  }
+  .cat-tag-remove:hover { color: var(--red); }
+  .cat-add-row { display: flex; gap: 8px; }
+  .cat-add-row input {
+    flex: 1;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 13px;
+    padding: 8px 12px; outline: none;
+  }
+  .cat-add-row input:focus { border-color: var(--accent); }
+
   /* ── Print ───────────────────────────────────────────── */
   @media print {
     body { background: white; color: black; }
-    header, .tabs, .eur-controls, .btn, .modal-overlay { display: none !important; }
+    header, .tabs, .eur-controls, .btn, .modal-overlay, .eur-override-panel { display: none !important; }
     .tab-content { display: block !important; }
     .eur-container { background: white; border: none; color: black; }
     .kpi-grid, .chart-card, .table-wrap, .export-grid { display: none; }
@@ -330,6 +448,23 @@
     .amount-negative { color: #c00 !important; }
     .amount-positive { color: #070 !important; }
   }
+
+  /* ── ELSTER Tab ─────────────────────────────────────── */
+  .elster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .elster-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .elster-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .elster-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 16px; line-height: 1.6; }
+  .elster-icon { font-size: 28px; margin-bottom: 12px; }
+  .elster-steps { list-style: none; counter-reset: step; margin: 16px 0; }
+  .elster-steps li { counter-increment: step; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-dim); }
+  .elster-steps li:last-child { border-bottom: none; }
+  .elster-steps li::before { content: counter(step); background: var(--accent); color: #fff; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .elster-info { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--green); margin-bottom: 16px; }
+  .elster-warn { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--orange); margin-bottom: 16px; }
+  .elster-section-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+  .elster-year-select { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; padding: 8px 12px; outline: none; cursor: pointer; margin-right: 12px; }
+  .btn-elster { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+  .btn-elster:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); }
 
   /* ── Misc ────────────────────────────────────────────── */
   .info-box {
@@ -343,10 +478,58 @@
   }
   .text-muted { color: var(--text-muted); }
   .mt-16 { margin-top: 16px; }
+  .hint-text { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
   code { font-family: 'SF Mono', 'Fira Code', monospace; }
 </style>
+
+<script>
+const DATA_VERSION = 3;
+</script>
+
 </head>
 <body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" style="position:fixed;inset:0;background:#0a0a0f;display:flex;align-items:center;justify-content:center;z-index:9999;">
+  <div style="background:#111118;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:40px;width:min(420px,90vw);text-align:center;">
+    <div style="font-size:32px;margin-bottom:16px;">📊</div>
+    <h1 style="font-size:24px;font-weight:700;margin-bottom:8px;">LeoLan Buchhaltung</h1>
+    <p style="color:rgba(245,245,247,0.5);font-size:14px;margin-bottom:28px;">Bitte melden Sie sich an</p>
+    <input type="email" id="loginEmail" placeholder="E-Mail" style="width:100%;padding:12px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;color:#fff;font-size:15px;margin-bottom:12px;box-sizing:border-box;">
+    <input type="password" id="loginPassword" placeholder="Passwort" style="width:100%;padding:12px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;color:#fff;font-size:15px;margin-bottom:16px;box-sizing:border-box;">
+    <p id="loginError" style="color:#ff453a;font-size:13px;min-height:20px;margin-bottom:12px;"></p>
+    <button onclick="doLogin()" style="width:100%;padding:14px;background:#0071e3;border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:600;cursor:pointer;">Anmelden</button>
+  </div>
+</div>
+
+<script>
+const USERS = [
+  { email: 'business@leolan.net', password: 'LeoLan2026!' },
+  { email: 'k.nazari@leolan.net', password: 'LeoLan2026!' },
+];
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPassword').value;
+  const user = USERS.find(u => u.email === email && u.password === pass);
+  if (user) {
+    sessionStorage.setItem('leolan_auth', '1');
+    document.getElementById('loginScreen').style.display = 'none';
+  } else {
+    document.getElementById('loginError').textContent = '❌ E-Mail oder Passwort falsch';
+  }
+}
+
+// Beim Start prüfen
+if (sessionStorage.getItem('leolan_auth')) {
+  document.getElementById('loginScreen').style.display = 'none';
+}
+
+// Enter-Taste im Login
+['loginEmail','loginPassword'].forEach(id => {
+  document.getElementById(id)?.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+});
+</script>
 
 <!-- HEADER -->
 <header>
@@ -368,6 +551,8 @@
   <button class="tab-btn" onclick="switchTab('invoices',this)">🧾 Rechnungen</button>
   <button class="tab-btn" onclick="switchTab('eur',this)">📈 EÜR</button>
   <button class="tab-btn" onclick="switchTab('export',this)">📄 Export</button>
+  <button class="tab-btn" onclick="switchTab('elster',this)">🏛️ ELSTER</button>
+  <button class="tab-btn" onclick="switchTab('settings',this)">⚙️ Einstellungen</button>
 </nav>
 
 <main>
@@ -378,7 +563,7 @@
     <div class="kpi-card green">
       <div class="kpi-label">Einnahmen (April)</div>
       <div class="kpi-value green" id="kpi-income">€0,00</div>
-      <div class="kpi-sub">8 Rechnungen (Testkonten)</div>
+      <div class="kpi-sub" id="kpi-income-sub">8 Rechnungen</div>
     </div>
     <div class="kpi-card red">
       <div class="kpi-label">Ausgaben (April)</div>
@@ -410,7 +595,7 @@
     <div class="kpi-card purple">
       <div class="kpi-label">Offene Rechnungen</div>
       <div class="kpi-value" id="kpi-open-inv">—</div>
-      <div class="kpi-sub" id="kpi-open-inv-sub">LD-2026-xxxx</div>
+      <div class="kpi-sub" id="kpi-open-inv-sub">—</div>
     </div>
     <div class="kpi-card red">
       <div class="kpi-label">API-Kosten (April)</div>
@@ -434,18 +619,18 @@
 <div id="tab-income" class="tab-content">
   <div class="section-header">
     <div class="section-title">📥 Einnahmen</div>
-    <button class="btn" onclick="openModal('income')">+ Einnahme hinzufügen</button>
+    <button class="btn" onclick="openAddModal('income')">+ Einnahme hinzufügen</button>
   </div>
   <div class="info-box">
-    ℹ️ Alle 8 Rechnungen (LD-2026-0087–0094) wurden über Testkonten ausgestellt. Betrag je Rechnung: €0,00.
+    ℹ️ Doppelklick auf eine Zelle zum Inline-Editieren. ✏️-Button öffnet das vollständige Bearbeitungsformular. Status direkt in der Zeile änderbar.
   </div>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th>Datum</th><th>Rechnungsnr.</th><th>Beschreibung</th>
-          <th>Netto</th><th>USt</th><th>Brutto</th>
-          <th>Kategorie</th><th>Status</th>
+          <th>Kunde</th><th>Netto</th><th>USt</th><th>Brutto</th>
+          <th>Kategorie</th><th>Status</th><th>Aktionen</th>
         </tr>
       </thead>
       <tbody id="incomeBody"></tbody>
@@ -457,14 +642,17 @@
 <div id="tab-expenses" class="tab-content">
   <div class="section-header">
     <div class="section-title">📤 Ausgaben</div>
-    <button class="btn" onclick="openModal('expense')">+ Ausgabe hinzufügen</button>
+    <button class="btn" onclick="openAddModal('expense')">+ Ausgabe hinzufügen</button>
+  </div>
+  <div class="info-box">
+    ℹ️ Doppelklick auf eine Zelle zum Inline-Editieren. ✏️-Button öffnet das vollständige Bearbeitungsformular.
   </div>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th>Datum</th><th>Beschreibung</th><th>Anbieter</th>
-          <th>Original</th><th>EUR</th><th>Kategorie</th>
+          <th>Original</th><th>EUR</th><th>Kategorie</th><th>Notiz</th>
           <th>Aktionen</th>
         </tr>
       </thead>
@@ -478,14 +666,17 @@
 <div id="tab-invoices" class="tab-content">
   <div class="section-header">
     <div class="section-title">🧾 Rechnungen 2026</div>
-    <button class="btn" onclick="openModal('income')">+ Rechnung erfassen</button>
+    <button class="btn" onclick="openAddModal('income')">+ Rechnung erfassen</button>
+  </div>
+  <div class="info-box">
+    ℹ️ Status direkt in der Zeile per Dropdown änderbar. ✏️ öffnet Vollbearbeitung.
   </div>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th>Nr.</th><th>Datum</th><th>Kunde</th>
-          <th>Betrag</th><th>Kategorie</th><th>Status</th>
+          <th>Beschreibung</th><th>Betrag</th><th>Kategorie</th><th>Status</th><th>Aktionen</th>
         </tr>
       </thead>
       <tbody id="invoiceBody"></tbody>
@@ -510,7 +701,33 @@
     </select>
     <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Als PDF drucken</button>
   </div>
-  <div class="eur-container" id="eurContainer"></div>
+
+  <!-- Manuelle Korrekturen -->
+  <div class="eur-override-panel">
+    <h4>⚙️ Manuelle Korrekturen &amp; Anpassungen</h4>
+    <div class="eur-override-row">
+      <label>Einnahmen-Korrektur (€)</label>
+      <input type="number" class="eur-override-input" id="eur-adj-income" step="0.01" placeholder="0.00"
+             oninput="saveEurOverrides()" title="Manuelle Anpassung Einnahmen">
+      <span style="font-size:12px;color:var(--text-muted)">Addiert/subtrahiert zu berechneten Einnahmen</span>
+    </div>
+    <div class="eur-override-row">
+      <label>Ausgaben-Korrektur (€)</label>
+      <input type="number" class="eur-override-input" id="eur-adj-expenses" step="0.01" placeholder="0.00"
+             oninput="saveEurOverrides()" title="Manuelle Anpassung Ausgaben">
+      <span style="font-size:12px;color:var(--text-muted)">Addiert/subtrahiert zu berechneten Ausgaben</span>
+    </div>
+    <div class="eur-override-row">
+      <label>Notiz zu Korrekturen</label>
+      <input type="text" class="eur-override-input" id="eur-adj-note" style="width:280px" placeholder="Begründung…"
+             oninput="saveEurOverrides()">
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:4px">
+      💡 Korrekturen werden in jedem Zeitraum angezeigt. Für zeitraum-spezifische Werte direkt die Einnahmen/Ausgaben bearbeiten.
+    </div>
+  </div>
+
+  <div class="eur-container" id="eurContainer" style="margin-top:20px"></div>
 </div>
 
 <!-- ════════════════════════════════ TAB: EXPORT -->
@@ -544,21 +761,187 @@
     <div class="export-card">
       <div class="export-icon">💾</div>
       <h3>Datensicherung (JSON)</h3>
-      <p>Vollständige Datensicherung aller Einnahmen und Ausgaben als JSON.</p>
+      <p>Vollständige Datensicherung aller Einnahmen, Ausgaben und Einstellungen.</p>
       <button class="btn btn-outline" onclick="exportJSON()">⬇ JSON exportieren</button>
     </div>
     <div class="export-card">
-      <div class="export-icon">🗒️</div>
-      <h3>Seite drucken</h3>
-      <p>Aktuelle Ansicht als Druckversion (PDF).</p>
-      <button class="btn btn-outline" onclick="window.print()">🖨️ Drucken</button>
+      <div class="export-icon">📂</div>
+      <h3>Backup importieren</h3>
+      <p>Gespeicherte JSON-Datensicherung wiederherstellen.</p>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+      <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📂 JSON importieren</button>
     </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ TAB: ELSTER -->
+<div id="tab-elster" class="tab-content">
+  <div class="elster-section-title">🏛️ ELSTER — Steuerexport</div>
+  <div class="elster-info">
+    ✅ <strong>Kleinunternehmer gem. §19 UStG:</strong> Keine Umsatzsteuer-Voranmeldung (UStVA) erforderlich. Nur jährliche EÜR-Abgabe nötig.
+  </div>
+  <div class="elster-grid">
+    <div class="elster-card">
+      <div class="elster-icon">📄</div>
+      <h3>EÜR als ELSTER-XML exportieren</h3>
+      <p>Generiert eine fertige XML-Datei im ELSTER-Format (Anlage EÜR), die direkt auf mein.elster.de hochgeladen werden kann.</p>
+      <div style="display:flex;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap">
+        <label style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em">Jahr:</label>
+        <select class="elster-year-select" id="elsterYear">
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-elster" onclick="generateElsterEUER(event)" style="flex:1;min-width:160px">⬇ EÜR-XML herunterladen</button>
+        <a href="https://www.mein.elster.de" target="_blank" rel="noopener" style="flex:1;min-width:120px">
+          <button class="btn btn-outline" style="width:100%">🌐 Mein ELSTER öffnen</button>
+        </a>
+      </div>
+    </div>
+    <div class="elster-card">
+      <div class="elster-icon">📋</div>
+      <h3>So reichst du bei ELSTER ein</h3>
+      <p>Schritt-für-Schritt nach dem XML-Export:</p>
+      <ol class="elster-steps">
+        <li>XML-Datei oben herunterladen (EÜR-XML exportieren)</li>
+        <li>mein.elster.de aufrufen und anmelden</li>
+        <li>"Formulare &amp; Leistungen" → "Einnahmen-Überschuss-Rechnung" wählen</li>
+        <li>XML-Import: Datei hochladen (vorausgefüllte Daten werden übernommen)</li>
+        <li>Alle Felder prüfen &amp; ggf. ergänzen</li>
+        <li>Elektronisch absenden &amp; Übermittlungsprotokoll speichern</li>
+      </ol>
+    </div>
+    <div class="elster-card">
+      <div class="elster-icon">🔕</div>
+      <h3>Umsatzsteuer-Voranmeldung (UStVA)</h3>
+      <p>Als Kleinunternehmer nach §19 UStG erhebst du <strong>keine Umsatzsteuer</strong> von deinen Kunden.</p>
+      <div class="elster-warn">
+        ⚠️ <strong>Wichtig:</strong> Kleinunternehmerregelung gilt bis <strong>25.000 € Jahresumsatz</strong> (ab 2024). Bei Überschreitung entfällt die Befreiung.
+      </div>
+      <p style="font-size:12px;color:var(--text-muted)">Keine UStVA nötig → kein monatlicher/vierteljährlicher ELSTER-Upload für USt.</p>
+    </div>
+    <div class="elster-card">
+      <div class="elster-icon">📅</div>
+      <h3>Steuerliche Fristen 2026</h3>
+      <p>Wichtige Termine für Einzelunternehmer (ohne Steuerberater):</p>
+      <div style="font-size:13px;line-height:2">
+        <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:4px 0">
+          <span style="color:var(--text-dim)">📌 EÜR 2025 (Einkommensteuer)</span>
+          <span style="color:var(--orange);font-weight:600">31.07.2026</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:4px 0">
+          <span style="color:var(--text-dim)">📌 EÜR 2026 (Einkommensteuer)</span>
+          <span style="color:var(--text-dim)">31.07.2027</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0">
+          <span style="color:var(--text-dim)">📌 Gewerbesteuererklärung 2025</span>
+          <span style="color:var(--orange);font-weight:600">31.07.2026</span>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text-muted)">
+        Mit Steuerberater: Frist verlängert sich auf <strong>28.02. des übernächsten Jahres</strong>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ TAB: EINSTELLUNGEN -->
+<div id="tab-settings" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">⚙️ Einstellungen</div>
+    <button class="btn" onclick="saveSettings()">💾 Alle Einstellungen speichern</button>
+  </div>
+
+  <!-- Firmendaten -->
+  <div class="section-card">
+    <h3>🏢 Firmendaten</h3>
+    <div class="settings-grid">
+      <div><label class="settings-label">Firmenname</label><input type="text" id="s-name" class="input-field" value="LeoLan Digital"></div>
+      <div><label class="settings-label">Inhaber</label><input type="text" id="s-owner" class="input-field" value="Kamaleddin Nazari"></div>
+      <div><label class="settings-label">Straße &amp; Hausnummer</label><input type="text" id="s-street" class="input-field" value="Reicker Straße 132"></div>
+      <div><label class="settings-label">PLZ / Ort</label><input type="text" id="s-city" class="input-field" value="01237 Dresden"></div>
+      <div><label class="settings-label">E-Mail</label><input type="email" id="s-email" class="input-field" value="business@leolan.net"></div>
+      <div><label class="settings-label">Telefon</label><input type="tel" id="s-phone" class="input-field" value="+49 17681055729"></div>
+      <div><label class="settings-label">Website</label><input type="url" id="s-web" class="input-field" placeholder="https://leolan.net"></div>
+      <div><label class="settings-label">Geschäftsjahr</label><input type="text" id="s-year" class="input-field" value="2026"></div>
+    </div>
+  </div>
+
+  <!-- Bankverbindung -->
+  <div class="section-card">
+    <h3>🏦 Bankverbindung</h3>
+    <div class="settings-grid">
+      <div><label class="settings-label">IBAN</label><input type="text" id="s-iban" class="input-field" value="DE25500105175435995951"></div>
+      <div><label class="settings-label">BIC</label><input type="text" id="s-bic" class="input-field" value="INGDDEFFXXX"></div>
+      <div><label class="settings-label">Bank</label><input type="text" id="s-bank" class="input-field" value="ING-DiBa AG"></div>
+      <div><label class="settings-label">Kontoinhaber</label><input type="text" id="s-account-holder" class="input-field" value="Kamaleddin Nazari"></div>
+    </div>
+    <p style="margin-top:12px;font-size:13px;color:var(--text-muted)">⚠️ Aktuell: Privatkonto ING. Geschäftskonto (N26 Business) folgt.</p>
+  </div>
+
+  <!-- Steuerdaten -->
+  <div class="section-card">
+    <h3>🏛️ Steuerdaten</h3>
+    <div class="settings-grid">
+      <div><label class="settings-label">Steuernummer / USt-IdNr.</label><input type="text" id="s-taxid" class="input-field" value="DE351138587"></div>
+      <div><label class="settings-label">Umsatzsteuer-ID</label><input type="text" id="s-vatid" class="input-field" placeholder="z.B. DE123456789 (falls vorhanden)"></div>
+      <div><label class="settings-label">Finanzamt</label><input type="text" id="s-finanzamt" class="input-field" value="Finanzamt Dresden"></div>
+      <div><label class="settings-label">Steuerart</label><input type="text" id="s-steuerart" class="input-field" value="Kleinunternehmer §19 UStG"></div>
+    </div>
+  </div>
+
+  <!-- Währung & Kurs -->
+  <div class="section-card">
+    <h3>💱 Währungseinstellungen</h3>
+    <div class="settings-grid">
+      <div>
+        <label class="settings-label">USD → EUR Kurs (1 USD = X EUR)</label>
+        <input type="number" id="s-usd-rate" class="input-field" step="0.0001" min="0.1" max="2" value="0.9259">
+        <p class="hint-text">Aktueller Kurs: 1 USD ≈ 0.9259 EUR (April 2026)</p>
+      </div>
+      <div>
+        <label class="settings-label">Standard-Währung</label>
+        <select id="s-currency" class="input-field">
+          <option value="EUR" selected>EUR (€)</option>
+          <option value="USD">USD ($)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kategorien -->
+  <div class="section-card">
+    <h3>🏷️ Kategorien verwalten</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:8px">
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:10px">📤 Ausgaben-Kategorien</div>
+        <div class="cat-list" id="catListExpense"></div>
+        <div class="cat-add-row">
+          <input type="text" id="catInputExpense" placeholder="Neue Kategorie…" onkeydown="if(event.key==='Enter')addCategory('expense')">
+          <button class="btn btn-sm" onclick="addCategory('expense')">+ Hinzufügen</button>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:10px">📥 Einnahmen-Kategorien</div>
+        <div class="cat-list" id="catListIncome"></div>
+        <div class="cat-add-row">
+          <input type="text" id="catInputIncome" placeholder="Neue Kategorie…" onkeydown="if(event.key==='Enter')addCategory('income')">
+          <button class="btn btn-sm" onclick="addCategory('income')">+ Hinzufügen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px">
+    <button class="btn" onclick="saveSettings()">💾 Alle Einstellungen speichern</button>
+    <button class="btn btn-outline" onclick="if(confirm('Wirklich alle Daten zurücksetzen?'))resetAll()">🗑 Alle Daten zurücksetzen</button>
   </div>
 </div>
 
 </main>
 
-<!-- MODAL -->
+<!-- ════════ UNIVERSAL MODAL ════════ -->
 <div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
   <div class="modal">
     <h3 id="modalTitle">Eintrag</h3>
@@ -570,57 +953,101 @@
 // ─────────────────────────────────────────
 // CONSTANTS
 // ─────────────────────────────────────────
-const EUR_USD_RATE = 1.08;
+const DEFAULT_USD_RATE = 0.9259; // 1 USD in EUR
 
 const INITIAL_EXPENSES = [
-  { id:'e1', date:'2026-04-28', desc:'Claude API Invoice #2233-7925',  vendor:'Anthropic',       amount_usd:250.00,   amount_eur:null, category:'Software/API' },
-  { id:'e2', date:'2026-04-28', desc:'Claude API Invoice #2680-1637',  vendor:'Anthropic',       amount_usd:20.00,    amount_eur:null, category:'Software/API' },
-  { id:'e3', date:'2026-04-27', desc:'Claude API (mehrere Rechnungen)',vendor:'Anthropic',       amount_usd:5345.38,  amount_eur:null, category:'Software/API' },
-  { id:'e4', date:'2026-04-27', desc:'GPT-4o API Credits',             vendor:'OpenAI',          amount_usd:97.24,    amount_eur:null, category:'Software/API' },
-  { id:'e5', date:'2026-04-12', desc:'EAS Build Credits',              vendor:'Expo',            amount_usd:19.00,    amount_eur:null, category:'Entwicklung'  },
-  { id:'e6', date:'2026-04-01', desc:'Google Workspace leolan.net',    vendor:'Google',          amount_usd:null,     amount_eur:16.20,category:'Software/SaaS'},
-  { id:'e7', date:'2026-04-23', desc:'IHK Stellungnahme',              vendor:'IHK Dresden',     amount_usd:null,     amount_eur:null, category:'Behörden/Beratung' },
-  { id:'e8', date:'2026-04-17', desc:'Gewerbeanzeige GEWANZ-20260417', vendor:'Gewerbeamt Dresden',amount_usd:null,   amount_eur:null, category:'Behörden'     },
+  { id:'e1', date:'2026-04-28', desc:'Claude API Invoice #2233-7925',   vendor:'Anthropic',        amount_usd:250.00,   amount_eur:null,  category:'Software/API',       note:'' },
+  { id:'e2', date:'2026-04-28', desc:'Claude API Invoice #2680-1637',   vendor:'Anthropic',        amount_usd:20.00,    amount_eur:null,  category:'Software/API',       note:'' },
+  { id:'e3', date:'2026-04-27', desc:'Claude API (mehrere Rechnungen)', vendor:'Anthropic',        amount_usd:5345.38,  amount_eur:null,  category:'Software/API',       note:'' },
+  { id:'e4', date:'2026-04-27', desc:'GPT-4o API Credits',              vendor:'OpenAI',           amount_usd:97.24,    amount_eur:null,  category:'Software/API',       note:'' },
+  { id:'e5', date:'2026-04-12', desc:'EAS Build Credits',               vendor:'Expo',             amount_usd:19.00,    amount_eur:null,  category:'Entwicklung',        note:'' },
+  { id:'e6', date:'2026-04-01', desc:'Google Workspace leolan.net',     vendor:'Google',           amount_usd:null,     amount_eur:16.20, category:'Software/SaaS',      note:'' },
+  { id:'e7', date:'2026-04-23', desc:'IHK Stellungnahme (Rg. 60055360, fällig 07.05.2026)', vendor:'IHK Dresden', amount_usd:null, amount_eur:50.00, category:'Behörden/Beratung', note:'€42,02 netto + 19% USt = €50,00 brutto. Fällig: 07.05.2026' },
+  { id:'e8', date:'2026-04-17', desc:'Gewerbeanzeige GEWANZ-20260417',  vendor:'Gewerbeamt Dresden',amount_usd:null,    amount_eur:26.00, category:'Behörden',           note:'' },
 ];
 
 const INITIAL_INCOME = [
-  { id:'i1',date:'2026-04-10',invoice:'LD-2026-0087',desc:'Webentwicklung (Testkonto)',        customer:'Testkunde 1',amount_net:0,ust:0,amount_gross:0,category:'Webentwicklung',   status:'offen'},
-  { id:'i2',date:'2026-04-11',invoice:'LD-2026-0088',desc:'App-Entwicklung (Testkonto)',       customer:'Testkunde 2',amount_net:0,ust:0,amount_gross:0,category:'App-Entwicklung',  status:'offen'},
-  { id:'i3',date:'2026-04-12',invoice:'LD-2026-0089',desc:'Beratungsleistung (Testkonto)',     customer:'Testkunde 3',amount_net:0,ust:0,amount_gross:0,category:'Beratung',          status:'offen'},
-  { id:'i4',date:'2026-04-14',invoice:'LD-2026-0090',desc:'SEO & Marketing (Testkonto)',       customer:'Testkunde 4',amount_net:0,ust:0,amount_gross:0,category:'Marketing',         status:'offen'},
-  { id:'i5',date:'2026-04-16',invoice:'LD-2026-0091',desc:'KI-Integration (Testkonto)',        customer:'Testkunde 5',amount_net:0,ust:0,amount_gross:0,category:'KI/Automatisierung',status:'offen'},
-  { id:'i6',date:'2026-04-18',invoice:'LD-2026-0092',desc:'API-Entwicklung (Testkonto)',       customer:'Testkunde 6',amount_net:0,ust:0,amount_gross:0,category:'Entwicklung',       status:'offen'},
-  { id:'i7',date:'2026-04-21',invoice:'LD-2026-0093',desc:'Dashboard-Entwicklung (Testkonto)',customer:'Testkunde 7',amount_net:0,ust:0,amount_gross:0,category:'Entwicklung',       status:'offen'},
-  { id:'i8',date:'2026-04-25',invoice:'LD-2026-0094',desc:'Automatisierung n8n (Testkonto)',   customer:'Testkunde 8',amount_net:0,ust:0,amount_gross:0,category:'KI/Automatisierung',status:'offen'},
+  { id:'i1',date:'2026-04-10',invoice:'LD-2026-0087',desc:'Webentwicklung (Testkonto)',         customer:'Testkunde 1',amount_net:0,ust:0,amount_gross:0,category:'Webentwicklung',    status:'offen',   note:'' },
+  { id:'i2',date:'2026-04-11',invoice:'LD-2026-0088',desc:'App-Entwicklung (Testkonto)',        customer:'Testkunde 2',amount_net:0,ust:0,amount_gross:0,category:'App-Entwicklung',   status:'offen',   note:'' },
+  { id:'i3',date:'2026-04-12',invoice:'LD-2026-0089',desc:'Beratungsleistung (Testkonto)',      customer:'Testkunde 3',amount_net:0,ust:0,amount_gross:0,category:'Beratung',           status:'offen',   note:'' },
+  { id:'i4',date:'2026-04-14',invoice:'LD-2026-0090',desc:'SEO & Marketing (Testkonto)',        customer:'Testkunde 4',amount_net:0,ust:0,amount_gross:0,category:'Marketing',          status:'offen',   note:'' },
+  { id:'i5',date:'2026-04-16',invoice:'LD-2026-0091',desc:'KI-Integration (Testkonto)',         customer:'Testkunde 5',amount_net:0,ust:0,amount_gross:0,category:'KI/Automatisierung',status:'offen',   note:'' },
+  { id:'i6',date:'2026-04-18',invoice:'LD-2026-0092',desc:'API-Entwicklung (Testkonto)',        customer:'Testkunde 6',amount_net:0,ust:0,amount_gross:0,category:'Entwicklung',        status:'offen',   note:'' },
+  { id:'i7',date:'2026-04-21',invoice:'LD-2026-0093',desc:'Dashboard-Entwicklung (Testkonto)', customer:'Testkunde 7',amount_net:0,ust:0,amount_gross:0,category:'Entwicklung',        status:'offen',   note:'' },
+  { id:'i8',date:'2026-04-25',invoice:'LD-2026-0094',desc:'Automatisierung n8n (Testkonto)',    customer:'Testkunde 8',amount_net:0,ust:0,amount_gross:0,category:'KI/Automatisierung',status:'offen',   note:'' },
 ];
+
+const DEFAULT_CATEGORIES = {
+  expense: ['Software/API','Software/SaaS','Entwicklung','Behörden/Beratung','Behörden','Marketing','Büro','Reise','Telefon/Internet','Sonstiges'],
+  income:  ['Webentwicklung','App-Entwicklung','KI/Automatisierung','Beratung','Marketing','Entwicklung','Sonstiges']
+};
 
 // ─────────────────────────────────────────
 // STATE
 // ─────────────────────────────────────────
 function loadState() {
   try {
-    const s = localStorage.getItem('leolan_buch_v2');
-    if (s) return JSON.parse(s);
-  } catch(e) {}
-  return { expenses:[...INITIAL_EXPENSES], income:[...INITIAL_INCOME] };
+    const s = localStorage.getItem('leolan_buch_v3');
+    if (s) {
+      const parsed = JSON.parse(s);
+      // Versionsprüfung: Wenn veraltet → frische Defaults laden
+      if (!parsed.version || parsed.version < DATA_VERSION) {
+        console.log('Daten-Version veraltet (' + (parsed.version||0) + ' < ' + DATA_VERSION + '), lade Defaults...');
+        localStorage.removeItem('leolan_buch_v3');
+        return {
+          expenses: INITIAL_EXPENSES.map(e=>({...e})),
+          income:   INITIAL_INCOME.map(i=>({...i})),
+          categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+          eurOverrides: {},
+          settings: {},
+          version: DATA_VERSION
+        };
+      }
+      // Ensure new fields exist for backwards compat
+      parsed.expenses = (parsed.expenses||[]).map(e=>({note:'', ...e}));
+      parsed.income   = (parsed.income||[]).map(i=>({note:'', ...i}));
+      if (!parsed.categories) parsed.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      if (!parsed.eurOverrides) parsed.eurOverrides = {};
+      if (!parsed.settings) parsed.settings = {};
+      return parsed;
+    }
+  } catch(e) { console.warn('State load error', e); }
+  return {
+    expenses: INITIAL_EXPENSES.map(e=>({...e})),
+    income:   INITIAL_INCOME.map(i=>({...i})),
+    categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+    eurOverrides: {},
+    settings: {},
+    version: DATA_VERSION
+  };
 }
+
 function saveState() {
-  localStorage.setItem('leolan_buch_v2', JSON.stringify(state));
+  state.version = DATA_VERSION;
+  localStorage.setItem('leolan_buch_v3', JSON.stringify(state));
 }
+
 let state = loadState();
 
 // ─────────────────────────────────────────
 // HELPERS
 // ─────────────────────────────────────────
+function getUsdRate() {
+  const r = parseFloat(document.getElementById('s-usd-rate')?.value);
+  return (r && r > 0) ? r : (state.settings.usdRate || DEFAULT_USD_RATE);
+}
+
 function eurAmt(e) {
   if (e.amount_eur !== null && e.amount_eur !== undefined) return e.amount_eur;
-  if (e.amount_usd !== null && e.amount_usd !== undefined) return e.amount_usd / EUR_USD_RATE;
+  if (e.amount_usd !== null && e.amount_usd !== undefined) return e.amount_usd * getUsdRate();
   return null;
 }
+
 function fmtE(v) {
   if (v === null || v === undefined) return '<span class="text-muted">—</span>';
   return '€' + v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
+
 function fmtOrig(e) {
   if (e.amount_usd !== null && e.amount_usd !== undefined)
     return '<span style="color:var(--orange)">$'+e.amount_usd.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span>';
@@ -628,26 +1055,32 @@ function fmtOrig(e) {
     return fmtE(e.amount_eur);
   return '<span class="text-muted">n/a</span>';
 }
+
 function catBadge(c) {
   const m={'Software/API':'blue','Software/SaaS':'blue','Entwicklung':'purple',
     'Behörden/Beratung':'yellow','Behörden':'yellow','Webentwicklung':'green',
-    'App-Entwicklung':'green','Beratung':'yellow','Marketing':'blue','KI/Automatisierung':'blue'};
+    'App-Entwicklung':'green','Beratung':'yellow','Marketing':'blue',
+    'KI/Automatisierung':'blue','Büro':'gray','Reise':'purple','Sonstiges':'gray'};
   return `<span class="badge badge-${m[c]||'gray'}">${c}</span>`;
 }
-function statusBadge(s) {
-  const m={bezahlt:'green',offen:'yellow','überfällig':'red',storniert:'gray'};
-  return `<span class="badge badge-${m[s]||'gray'}">${s}</span>`;
-}
+
 function fmtDate(d) {
   if (!d) return '—';
   return new Date(d+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
 }
+
 function totalExp() {
   return state.expenses.reduce((s,e)=>{const v=eurAmt(e);return v!==null?s+v:s;},0);
 }
 function totalInc() {
   return state.income.reduce((s,i)=>s+(i.amount_gross||0),0);
 }
+
+function catOptions(type, selected) {
+  return (state.categories[type]||[]).map(c=>`<option value="${esc(c)}"${c===selected?' selected':''}>${esc(c)}</option>`).join('');
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 
 // ─────────────────────────────────────────
 // TAB SWITCHING
@@ -657,7 +1090,8 @@ function switchTab(tab, btn) {
   document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
   document.getElementById('tab-'+tab).classList.add('active');
   if (btn) btn.classList.add('active');
-  if (tab === 'eur') renderEUR();
+  if (tab === 'eur') { loadEurOverrides(); renderEUR(); }
+  if (tab === 'settings') renderCategories();
 }
 
 // ─────────────────────────────────────────
@@ -669,8 +1103,10 @@ function renderOverview() {
   const cf   = tInc - tExp;
 
   document.getElementById('kpi-income').textContent = '€' + tInc.toLocaleString('de-DE',{minimumFractionDigits:2});
+  document.getElementById('kpi-income-sub').textContent = state.income.length + ' Einnahmen';
   document.getElementById('kpi-expenses').textContent = tExp > 0 ? '−€'+tExp.toLocaleString('de-DE',{minimumFractionDigits:2}) : '—';
   document.getElementById('kpi-expenses-sub').textContent = state.expenses.length + ' Transaktionen';
+
   const cfEl = document.getElementById('kpi-cashflow');
   cfEl.textContent = (cf < 0 ? '−' : '') + '€' + Math.abs(cf).toLocaleString('de-DE',{minimumFractionDigits:2});
   cfEl.className = 'kpi-value ' + (cf >= 0 ? 'green' : 'red');
@@ -681,7 +1117,6 @@ function renderOverview() {
   const openInv = state.income.filter(i=>i.status==='offen').length;
   document.getElementById('kpi-open-inv').textContent = openInv;
   document.getElementById('kpi-open-inv-sub').textContent = openInv === 0 ? 'Keine offenen Rechnungen' : `${openInv} offen`;
-
   document.getElementById('kpi-total-tx').textContent = state.expenses.length + state.income.length;
 
   renderChart();
@@ -706,38 +1141,71 @@ function renderChart() {
 }
 
 // ─────────────────────────────────────────
-// INCOME
+// INCOME — RENDER + INLINE EDIT
 // ─────────────────────────────────────────
 function renderIncome() {
-  document.getElementById('incomeBody').innerHTML = state.income.length === 0
-    ? '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted)">Keine Einnahmen erfasst</td></tr>'
-    : state.income.map(i=>`
-      <tr>
-        <td class="text-muted">${fmtDate(i.date)}</td>
-        <td><code style="font-size:12px;color:var(--accent2)">${i.invoice}</code></td>
-        <td>${i.desc}</td>
-        <td class="amount-neutral">${fmtE(i.amount_net)}</td>
-        <td class="text-muted">${i.ust > 0 ? fmtE(i.ust) : '<span style="font-size:11px">§19 UStG</span>'}</td>
-        <td class="${i.amount_gross>0?'amount-positive':'amount-neutral'}">${fmtE(i.amount_gross)}</td>
-        <td>${catBadge(i.category)}</td>
-        <td>${statusBadge(i.status)}</td>
-      </tr>`).join('');
+  const tbody = document.getElementById('incomeBody');
+  if (!state.income.length) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text-muted)">Keine Einnahmen erfasst</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.income.map(i=>{
+    const statusCls = 's-' + (i.status||'offen').replace(/[^a-zäöü]/gi,'');
+    return `<tr data-id="${i.id}">
+      <td><span class="editable-cell" data-type="income" data-id="${i.id}" data-field="date" ondblclick="inlineEdit(this)">${fmtDate(i.date)}</span></td>
+      <td><span class="editable-cell" data-type="income" data-id="${i.id}" data-field="invoice" ondblclick="inlineEdit(this)"><code style="font-size:12px;color:var(--accent2)">${esc(i.invoice)}</code></span></td>
+      <td><span class="editable-cell" data-type="income" data-id="${i.id}" data-field="desc" ondblclick="inlineEdit(this)">${esc(i.desc)}</span></td>
+      <td><span class="editable-cell" data-type="income" data-id="${i.id}" data-field="customer" ondblclick="inlineEdit(this)" style="color:var(--text-dim)">${esc(i.customer||'—')}</span></td>
+      <td><span class="editable-cell amount-neutral" data-type="income" data-id="${i.id}" data-field="amount_net" ondblclick="inlineEditNum(this)">${fmtE(i.amount_net).replace(/<[^>]*>/g,'')}</span></td>
+      <td class="text-muted">${i.ust > 0 ? fmtE(i.ust).replace(/<[^>]*>/g,'') : '<span style="font-size:11px">§19</span>'}</td>
+      <td><span class="editable-cell ${i.amount_gross>0?'amount-positive':'amount-neutral'}" data-type="income" data-id="${i.id}" data-field="amount_gross" ondblclick="inlineEditNum(this)">${fmtE(i.amount_gross).replace(/<[^>]*>/g,'')}</span></td>
+      <td>${catBadge(i.category)}</td>
+      <td>
+        <select class="status-select ${statusCls}" onchange="changeIncomeStatus('${i.id}',this.value)" title="Status ändern">
+          <option value="offen"${i.status==='offen'?' selected':''}>Offen</option>
+          <option value="bezahlt"${i.status==='bezahlt'?' selected':''}>Bezahlt</option>
+          <option value="überfällig"${i.status==='überfällig'?' selected':''}>Überfällig</option>
+          <option value="storniert"${i.status==='storniert'?' selected':''}>Storniert</option>
+        </select>
+      </td>
+      <td>
+        <div class="actions-cell">
+          <button class="btn btn-outline btn-sm" onclick="openEditModal('income','${i.id}')" title="Bearbeiten">✏️</button>
+          <button class="btn btn-red btn-sm" onclick="deleteItem('income','${i.id}')" title="Löschen">🗑</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  // Fix status select colors after render
+  tbody.querySelectorAll('.status-select').forEach(applyStatusColor);
+}
+
+function changeIncomeStatus(id, val) {
+  const item = state.income.find(i=>i.id===id);
+  if (item) { item.status = val; saveState(); renderIncome(); renderInvoices(); renderOverview(); }
 }
 
 // ─────────────────────────────────────────
-// EXPENSES
+// EXPENSES — RENDER + INLINE EDIT
 // ─────────────────────────────────────────
 function renderExpenses() {
-  document.getElementById('expenseBody').innerHTML = state.expenses.map(e=>{
+  const tbody = document.getElementById('expenseBody');
+  tbody.innerHTML = state.expenses.map(e=>{
     const ev = eurAmt(e);
-    return `<tr>
-      <td class="text-muted">${fmtDate(e.date)}</td>
-      <td>${e.desc}</td>
-      <td style="color:var(--text-dim)">${e.vendor}</td>
+    return `<tr data-id="${e.id}">
+      <td><span class="editable-cell text-muted" data-type="expense" data-id="${e.id}" data-field="date" ondblclick="inlineEdit(this)">${fmtDate(e.date)}</span></td>
+      <td><span class="editable-cell" data-type="expense" data-id="${e.id}" data-field="desc" ondblclick="inlineEdit(this)">${esc(e.desc)}</span></td>
+      <td><span class="editable-cell" style="color:var(--text-dim)" data-type="expense" data-id="${e.id}" data-field="vendor" ondblclick="inlineEdit(this)">${esc(e.vendor||'—')}</span></td>
       <td>${fmtOrig(e)}</td>
-      <td class="amount-negative">${ev!==null?'−'+fmtE(ev):'<span class="text-muted">n/a</span>'}</td>
+      <td><span class="editable-cell amount-negative" data-type="expense" data-id="${e.id}" data-field="amount_eur" ondblclick="inlineEditNum(this)">${ev!==null?'−'+fmtE(ev).replace(/<[^>]*>/g,''):'<span class=\\"text-muted\\">n/a</span>'}</span></td>
       <td>${catBadge(e.category)}</td>
-      <td><button class="btn btn-outline btn-sm" onclick="deleteExpense('${e.id}')">🗑</button></td>
+      <td><span class="editable-cell text-muted" style="font-size:12px;font-style:italic" data-type="expense" data-id="${e.id}" data-field="note" ondblclick="inlineEdit(this)">${esc(e.note||'')||'<span style="opacity:.4">—</span>'}</span></td>
+      <td>
+        <div class="actions-cell">
+          <button class="btn btn-outline btn-sm" onclick="openEditModal('expense','${e.id}')" title="Bearbeiten">✏️</button>
+          <button class="btn btn-red btn-sm" onclick="deleteItem('expense','${e.id}')" title="Löschen">🗑</button>
+        </div>
+      </td>
     </tr>`;
   }).join('');
 
@@ -745,117 +1213,155 @@ function renderExpenses() {
   const apiCost = state.expenses.filter(e=>e.category==='Software/API').reduce((s,e)=>{const v=eurAmt(e);return v!==null?s+v:s;},0);
   const noAmt = state.expenses.filter(e=>eurAmt(e)===null).length;
   document.getElementById('expenseSummaryBox').innerHTML =
-    `💰 Gesamt: <strong>${fmtE(tExp).replace(/<[^>]+>/g,'')}</strong> &nbsp;|&nbsp; ` +
-    `API: <strong>${fmtE(apiCost).replace(/<[^>]+>/g,'')}</strong> &nbsp;|&nbsp; ` +
-    `USD→EUR @ 1 USD ≈ ${(1/EUR_USD_RATE).toFixed(4)} EUR` +
+    `💰 Gesamt: <strong>${'€'+tExp.toLocaleString('de-DE',{minimumFractionDigits:2})}</strong> &nbsp;|&nbsp; ` +
+    `API: <strong>${'€'+apiCost.toLocaleString('de-DE',{minimumFractionDigits:2})}</strong> &nbsp;|&nbsp; ` +
+    `USD→EUR @ ${getUsdRate().toFixed(4)}` +
     (noAmt > 0 ? ` &nbsp;|&nbsp; ⚠ ${noAmt} Pos. ohne Betrag` : '');
 }
 
-function deleteExpense(id) {
-  if (!confirm('Ausgabe wirklich löschen?')) return;
-  state.expenses = state.expenses.filter(e=>e.id!==id);
-  saveState();
-  renderExpenses();
-  renderOverview();
-}
-
 // ─────────────────────────────────────────
-// INVOICES
+// INVOICES — RENDER + INLINE STATUS
 // ─────────────────────────────────────────
 function renderInvoices() {
-  document.getElementById('invoiceBody').innerHTML = state.income.map(i=>`
-    <tr>
-      <td><code style="font-size:12px;color:var(--accent2)">${i.invoice}</code></td>
+  const tbody = document.getElementById('invoiceBody');
+  tbody.innerHTML = state.income.map(i=>{
+    const statusCls = 's-' + (i.status||'offen').replace(/[^a-zäöü]/gi,'');
+    return `<tr data-id="${i.id}">
+      <td><code style="font-size:12px;color:var(--accent2)">${esc(i.invoice)}</code></td>
       <td class="text-muted">${fmtDate(i.date)}</td>
-      <td>${i.customer||'—'}</td>
-      <td class="${i.amount_gross>0?'amount-positive':'amount-neutral'}">${fmtE(i.amount_gross)}</td>
+      <td>${esc(i.customer||'—')}</td>
+      <td style="color:var(--text-dim)">${esc(i.desc)}</td>
+      <td class="${i.amount_gross>0?'amount-positive':'amount-neutral'}">${fmtE(i.amount_gross).replace(/<[^>]*>/g,'')}</td>
       <td>${catBadge(i.category)}</td>
-      <td>${statusBadge(i.status)}</td>
-    </tr>`).join('');
+      <td>
+        <select class="status-select ${statusCls}" onchange="changeIncomeStatus('${i.id}',this.value)" title="Status ändern">
+          <option value="offen"${i.status==='offen'?' selected':''}>Offen</option>
+          <option value="bezahlt"${i.status==='bezahlt'?' selected':''}>Bezahlt</option>
+          <option value="überfällig"${i.status==='überfällig'?' selected':''}>Überfällig</option>
+          <option value="storniert"${i.status==='storniert'?' selected':''}>Storniert</option>
+        </select>
+      </td>
+      <td>
+        <div class="actions-cell">
+          <button class="btn btn-outline btn-sm" onclick="openEditModal('income','${i.id}')" title="Bearbeiten">✏️</button>
+          <button class="btn btn-red btn-sm" onclick="deleteItem('income','${i.id}')" title="Löschen">🗑</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  document.querySelectorAll('#invoiceBody .status-select').forEach(applyStatusColor);
+}
+
+function applyStatusColor(sel) {
+  sel.className = sel.className.replace(/\bs-\S+/g,'').trim();
+  const cls = 's-' + sel.value.replace(/ü/g,'u').replace(/ä/g,'a').replace(/ö/g,'o').replace(/[^a-z]/gi,'');
+  sel.classList.add(cls);
 }
 
 // ─────────────────────────────────────────
-// EÜR
+// INLINE EDIT — Text / Date
 // ─────────────────────────────────────────
-function renderEUR() {
-  const year  = document.getElementById('eurYear').value;
-  const month = document.getElementById('eurMonth').value;
-  const mNames= ['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function inlineEdit(span) {
+  if (span.contentEditable === 'true') return;
+  const type  = span.dataset.type;
+  const id    = span.dataset.id;
+  const field = span.dataset.field;
+  const item  = type === 'income' ? state.income.find(i=>i.id===id) : state.expenses.find(e=>e.id===id);
+  if (!item) return;
 
-  const filt = item => {
-    const d = item.date.split('-');
-    if (d[0] !== year) return false;
-    if (month !== 'all' && parseInt(d[1]) !== parseInt(month)) return false;
-    return true;
-  };
+  // For date field, show raw value
+  const rawVal = (field === 'date') ? (item[field]||'') : (item[field]||'');
+  span.textContent = String(rawVal);
+  span.contentEditable = 'true';
+  span.focus();
 
-  const fExp = state.expenses.filter(filt);
-  const fInc = state.income.filter(filt);
+  // Select all
+  const range = document.createRange();
+  range.selectNodeContents(span);
+  window.getSelection().removeAllRanges();
+  window.getSelection().addRange(range);
 
-  const incTotal = fInc.reduce((s,i)=>s+(i.amount_gross||0),0);
-  const expTotal = fExp.reduce((s,e)=>{const v=eurAmt(e);return v!==null?s+v:s;},0);
-  const profit   = incTotal - expTotal;
-  const period   = month === 'all' ? `Gesamtjahr ${year}` : `${mNames[parseInt(month)]} ${year}`;
+  function commit() {
+    span.contentEditable = 'false';
+    let newVal = span.textContent.trim();
+    if (field === 'date') {
+      // Try to parse common formats
+      const d = new Date(newVal+'T12:00:00');
+      if (!isNaN(d)) { newVal = d.toISOString().split('T')[0]; }
+      else { span.textContent = fmtDate(item[field]); return; }
+    }
+    item[field] = newVal;
+    saveState();
+    renderAll();
+  }
 
-  const catMap = {};
-  fExp.forEach(e=>{const v=eurAmt(e);if(v!==null)catMap[e.category]=(catMap[e.category]||0)+v;});
-
-  const catRows = Object.entries(catMap).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>
-    `<div class="eur-cat-item"><span>• ${cat}</span><span class="amount-negative">−${fmtE(val).replace(/<[^>]+>/g,'')}</span></div>`
-  ).join('');
-
-  const noAmt = fExp.filter(e=>eurAmt(e)===null).length;
-
-  document.getElementById('eurContainer').innerHTML = `
-    <div class="eur-header">
-      <h2>EINNAHMEN-ÜBERSCHUSS-RECHNUNG</h2>
-      <p>LeoLan Digital — ${period} — Kleinunternehmer gem. §19 UStG</p>
-    </div>
-
-    <div class="eur-section">
-      <div class="eur-line section-header-line"><span>A. BETRIEBSEINNAHMEN</span></div>
-      <div class="eur-line"><span>Umsatzerlöse (netto)</span><span class="${incTotal>0?'amount-positive':'amount-neutral'}">${fmtE(incTotal).replace(/<[^>]+>/g,'')}</span></div>
-      <div class="eur-line"><span>Umsatzsteuer (§19 UStG — keine Pflicht)</span><span class="text-muted">€0,00</span></div>
-      <div class="eur-line" style="font-weight:700"><span>Summe Einnahmen</span><span>${fmtE(incTotal).replace(/<[^>]+>/g,'')}</span></div>
-    </div>
-
-    <div class="eur-section">
-      <div class="eur-line section-header-line"><span>B. BETRIEBSAUSGABEN</span></div>
-      <div class="eur-line"><span>Software &amp; API-Kosten (Anthropic, OpenAI)</span><span class="amount-negative">−${fmtE(catMap['Software/API']||0).replace(/<[^>]+>/g,'')}</span></div>
-      <div class="eur-line"><span>Software &amp; SaaS (Google Workspace etc.)</span><span class="amount-negative">−${fmtE(catMap['Software/SaaS']||0).replace(/<[^>]+>/g,'')}</span></div>
-      <div class="eur-line"><span>Entwicklungskosten (Expo EAS etc.)</span><span class="amount-negative">−${fmtE(catMap['Entwicklung']||0).replace(/<[^>]+>/g,'')}</span></div>
-      <div class="eur-line"><span>Behörden &amp; Beratung (IHK, Gewerbeamt)</span><span class="${(catMap['Behörden/Beratung']||0)+(catMap['Behörden']||0)>0?'amount-negative':'text-muted'}">
-        ${((catMap['Behörden/Beratung']||0)+(catMap['Behörden']||0))>0
-          ?'−'+fmtE((catMap['Behörden/Beratung']||0)+(catMap['Behörden']||0)).replace(/<[^>]+>/g,'')
-          :'€0,00 (Belege ausstehend)'}
-      </span></div>
-      ${noAmt > 0 ? `<div class="eur-line"><span style="color:var(--orange)">⚠ ${noAmt} Position(en) ohne Betrag (noch offen)</span><span class="text-muted">n/a</span></div>` : ''}
-      <div class="eur-line" style="font-weight:700"><span>Summe Ausgaben</span><span class="amount-negative">−${fmtE(expTotal).replace(/<[^>]+>/g,'')}</span></div>
-    </div>
-
-    <div class="eur-line total">
-      <span>${profit >= 0 ? '✅ Überschuss (Gewinn)' : '⚠️ Überschuss (Verlust)'}</span>
-      <span class="${profit>=0?'amount-positive':'amount-negative'}">${profit<0?'−':''}${fmtE(Math.abs(profit)).replace(/<[^>]+>/g,'')}</span>
-    </div>
-
-    <div class="eur-categories">
-      <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text-dim)">Ausgaben nach Kategorie</div>
-      ${catRows || '<div class="text-muted" style="font-size:13px;padding:8px 0">Keine Ausgaben im gewählten Zeitraum</div>'}
-    </div>
-
-    <div style="margin-top:24px;padding:16px;background:var(--surface2);border-radius:8px;font-size:12px;color:var(--text-muted);line-height:1.8">
-      <strong>📌 Hinweise:</strong><br>
-      • USD-Beträge umgerechnet zum Kurs 1 USD ≈ ${(1/EUR_USD_RATE).toFixed(4)} EUR (Näherung April 2026)<br>
-      • Positionen IHK &amp; Gewerbeamt: Beträge noch nicht vollständig bekannt<br>
-      • Kleinunternehmer gem. §19 UStG → keine Umsatzsteuerausweisung<br>
-      • Diese EÜR dient als interne Übersicht. Bitte Steuerberater für offizielle Steuererklärung konsultieren.
-    </div>`;
+  span.addEventListener('blur', commit, { once: true });
+  span.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); span.blur(); }
+    if (ev.key === 'Escape') { span.textContent = String(item[field]||''); span.contentEditable = 'false'; }
+  });
 }
 
 // ─────────────────────────────────────────
-// MODAL
+// INLINE EDIT — Numbers
 // ─────────────────────────────────────────
-function openModal(type) {
+function inlineEditNum(span) {
+  if (span.contentEditable === 'true') return;
+  const type  = span.dataset.type;
+  const id    = span.dataset.id;
+  const field = span.dataset.field;
+  const item  = type === 'income' ? state.income.find(i=>i.id===id) : state.expenses.find(e=>e.id===id);
+  if (!item) return;
+
+  span.textContent = String(parseFloat(item[field]||0).toFixed(2));
+  span.contentEditable = 'true';
+  span.focus();
+
+  const range = document.createRange();
+  range.selectNodeContents(span);
+  window.getSelection().removeAllRanges();
+  window.getSelection().addRange(range);
+
+  function commit() {
+    span.contentEditable = 'false';
+    const val = parseFloat(span.textContent.replace(',','.')) || 0;
+    item[field] = val;
+    // Sync net/gross for income
+    if (type === 'income') {
+      if (field === 'amount_net') item.amount_gross = val + (item.ust||0);
+      if (field === 'amount_gross') item.amount_net = val - (item.ust||0);
+    }
+    // For expenses: if editing EUR amount directly, store as amount_eur, clear USD
+    if (type === 'expense' && field === 'amount_eur') {
+      item.amount_eur = val;
+      item.amount_usd = null;
+    }
+    saveState();
+    renderAll();
+  }
+
+  span.addEventListener('blur', commit, { once: true });
+  span.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); span.blur(); }
+    if (ev.key === 'Escape') { span.contentEditable = 'false'; renderAll(); }
+  });
+}
+
+// ─────────────────────────────────────────
+// DELETE
+// ─────────────────────────────────────────
+function deleteItem(type, id) {
+  if (!confirm('Eintrag wirklich löschen?')) return;
+  if (type === 'income') state.income = state.income.filter(i=>i.id!==id);
+  else state.expenses = state.expenses.filter(e=>e.id!==id);
+  saveState();
+  renderAll();
+}
+
+// ─────────────────────────────────────────
+// MODAL — ADD
+// ─────────────────────────────────────────
+function openAddModal(type) {
   const title = document.getElementById('modalTitle');
   const body  = document.getElementById('modalBody');
 
@@ -866,12 +1372,7 @@ function openModal(type) {
         <div class="form-group"><label>Datum</label>
           <input type="date" id="f-date" value="${new Date().toISOString().split('T')[0]}"></div>
         <div class="form-group"><label>Kategorie</label>
-          <select id="f-cat">
-            <option>Software/API</option><option>Software/SaaS</option>
-            <option>Entwicklung</option><option>Behörden/Beratung</option>
-            <option>Behörden</option><option>Marketing</option>
-            <option>Büro</option><option>Sonstiges</option>
-          </select></div>
+          <select id="f-cat">${catOptions('expense','Software/API')}</select></div>
       </div>
       <div class="form-group"><label>Beschreibung</label>
         <input type="text" id="f-desc" placeholder="z.B. Anthropic API Invoice #…"></div>
@@ -883,12 +1384,14 @@ function openModal(type) {
         <div class="form-group"><label>Währung</label>
           <select id="f-currency"><option value="eur">EUR (€)</option><option value="usd">USD ($)</option></select></div>
       </div>
+      <div class="form-group"><label>Notiz (optional)</label>
+        <textarea id="f-note" placeholder="Interne Notiz…"></textarea></div>
       <div class="modal-actions">
         <button class="btn btn-outline" onclick="closeModal()">Abbrechen</button>
-        <button class="btn" onclick="saveExpense()">💾 Speichern</button>
+        <button class="btn" onclick="saveNewExpense()">💾 Speichern</button>
       </div>`;
   } else {
-    const nextN = String(state.income.length + 87).padStart(4,'0');
+    const nextN = String(Math.max(...state.income.map(i=>parseInt(i.invoice.split('-').pop())||0), 86) + 1).padStart(4,'0');
     title.textContent = '📥 Einnahme / Rechnung erfassen';
     body.innerHTML = `
       <div class="form-row">
@@ -904,22 +1407,104 @@ function openModal(type) {
       <div class="form-row">
         <div class="form-group"><label>Betrag Netto (€)</label>
           <input type="number" id="f-net" step="0.01" min="0" placeholder="0.00"></div>
+        <div class="form-group"><label>USt. (€)</label>
+          <input type="number" id="f-ust" step="0.01" min="0" placeholder="0.00" value="0"></div>
+      </div>
+      <div class="form-row">
         <div class="form-group"><label>Kategorie</label>
-          <select id="f-cat">
-            <option>Webentwicklung</option><option>App-Entwicklung</option>
-            <option>KI/Automatisierung</option><option>Beratung</option>
-            <option>Marketing</option><option>Sonstiges</option>
+          <select id="f-cat">${catOptions('income','Webentwicklung')}</select></div>
+        <div class="form-group"><label>Status</label>
+          <select id="f-status">
+            <option value="offen">Offen</option>
+            <option value="bezahlt">Bezahlt</option>
+            <option value="überfällig">Überfällig</option>
           </select></div>
       </div>
-      <div class="form-group"><label>Status</label>
-        <select id="f-status">
-          <option value="offen">Offen</option>
-          <option value="bezahlt">Bezahlt</option>
-          <option value="überfällig">Überfällig</option>
-        </select></div>
+      <div class="form-group"><label>Notiz (optional)</label>
+        <textarea id="f-note" placeholder="Interne Notiz…"></textarea></div>
       <div class="modal-actions">
         <button class="btn btn-outline" onclick="closeModal()">Abbrechen</button>
-        <button class="btn" onclick="saveIncome()">💾 Speichern</button>
+        <button class="btn" onclick="saveNewIncome()">💾 Speichern</button>
+      </div>`;
+  }
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+// ─────────────────────────────────────────
+// MODAL — EDIT (existing entry)
+// ─────────────────────────────────────────
+function openEditModal(type, id) {
+  const title = document.getElementById('modalTitle');
+  const body  = document.getElementById('modalBody');
+
+  if (type === 'expense') {
+    const e = state.expenses.find(x=>x.id===id);
+    if (!e) return;
+    title.textContent = '✏️ Ausgabe bearbeiten';
+    body.innerHTML = `
+      <div class="form-row">
+        <div class="form-group"><label>Datum</label>
+          <input type="date" id="f-date" value="${e.date||''}"></div>
+        <div class="form-group"><label>Kategorie</label>
+          <select id="f-cat">${catOptions('expense',e.category)}</select></div>
+      </div>
+      <div class="form-group"><label>Beschreibung</label>
+        <input type="text" id="f-desc" value="${esc(e.desc||'')}"></div>
+      <div class="form-group"><label>Anbieter</label>
+        <input type="text" id="f-vendor" value="${esc(e.vendor||'')}"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Betrag USD ($)</label>
+          <input type="number" id="f-usd" step="0.01" min="0" value="${e.amount_usd!==null&&e.amount_usd!==undefined?e.amount_usd:''}" placeholder="leer = kein USD"></div>
+        <div class="form-group"><label>Betrag EUR (€)</label>
+          <input type="number" id="f-eur" step="0.01" min="0" value="${e.amount_eur!==null&&e.amount_eur!==undefined?e.amount_eur:''}" placeholder="leer = kein EUR"></div>
+      </div>
+      <div class="form-group"><label>Notiz</label>
+        <textarea id="f-note">${esc(e.note||'')}</textarea></div>
+      <p style="font-size:12px;color:var(--text-muted);margin-top:-8px;margin-bottom:16px">💡 USD und EUR können beide gesetzt sein. EUR hat Vorrang für die Berechnung.</p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">Abbrechen</button>
+        <button class="btn" onclick="saveEditExpense('${id}')">💾 Speichern</button>
+      </div>`;
+  } else {
+    const i = state.income.find(x=>x.id===id);
+    if (!i) return;
+    title.textContent = '✏️ Einnahme bearbeiten';
+    body.innerHTML = `
+      <div class="form-row">
+        <div class="form-group"><label>Datum</label>
+          <input type="date" id="f-date" value="${i.date||''}"></div>
+        <div class="form-group"><label>Rechnungsnummer</label>
+          <input type="text" id="f-inv" value="${esc(i.invoice||'')}"></div>
+      </div>
+      <div class="form-group"><label>Beschreibung</label>
+        <input type="text" id="f-desc" value="${esc(i.desc||'')}"></div>
+      <div class="form-group"><label>Kunde</label>
+        <input type="text" id="f-cust" value="${esc(i.customer||'')}"></div>
+      <div class="form-row-3">
+        <div class="form-group"><label>Netto (€)</label>
+          <input type="number" id="f-net" step="0.01" min="0" value="${i.amount_net||0}"></div>
+        <div class="form-group"><label>USt. (€)</label>
+          <input type="number" id="f-ust" step="0.01" min="0" value="${i.ust||0}"></div>
+        <div class="form-group"><label>Brutto (€)</label>
+          <input type="number" id="f-gross" step="0.01" min="0" value="${i.amount_gross||0}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Kategorie</label>
+          <select id="f-cat">${catOptions('income',i.category)}</select></div>
+        <div class="form-group"><label>Status</label>
+          <select id="f-status">
+            <option value="offen"${i.status==='offen'?' selected':''}>Offen</option>
+            <option value="bezahlt"${i.status==='bezahlt'?' selected':''}>Bezahlt</option>
+            <option value="überfällig"${i.status==='überfällig'?' selected':''}>Überfällig</option>
+            <option value="storniert"${i.status==='storniert'?' selected':''}>Storniert</option>
+          </select></div>
+      </div>
+      <div class="form-group"><label>Notiz</label>
+        <textarea id="f-note">${esc(i.note||'')}</textarea></div>
+      <div class="modal-actions">
+        <button class="btn btn-red btn-sm" onclick="deleteItem('income','${id}');closeModal()" style="margin-right:auto">🗑 Löschen</button>
+        <button class="btn btn-outline" onclick="closeModal()">Abbrechen</button>
+        <button class="btn" onclick="saveEditIncome('${id}')">💾 Speichern</button>
       </div>`;
   }
   document.getElementById('modalOverlay').classList.add('open');
@@ -928,61 +1513,312 @@ function openModal(type) {
 function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
 function closeModalOutside(e) { if (e.target.id==='modalOverlay') closeModal(); }
 
-function saveExpense() {
+// ─────────────────────────────────────────
+// SAVE — NEW EXPENSE
+// ─────────────────────────────────────────
+function saveNewExpense() {
   const date   = document.getElementById('f-date').value;
   const desc   = document.getElementById('f-desc').value.trim();
   const vendor = document.getElementById('f-vendor').value.trim();
   const amount = parseFloat(document.getElementById('f-amount').value) || null;
   const cur    = document.getElementById('f-currency').value;
   const cat    = document.getElementById('f-cat').value;
+  const note   = document.getElementById('f-note').value.trim();
   if (!date || !desc) { alert('Bitte Datum und Beschreibung ausfüllen.'); return; }
   state.expenses.push({
-    id:'e'+Date.now(), date, desc, vendor, category:cat,
+    id:'e'+Date.now(), date, desc, vendor, category:cat, note,
     amount_usd: cur==='usd' ? amount : null,
     amount_eur: cur==='eur' ? amount : null
   });
-  saveState(); closeModal();
-  renderExpenses(); renderOverview();
+  saveState(); closeModal(); renderAll();
 }
 
-function saveIncome() {
+// ─────────────────────────────────────────
+// SAVE — NEW INCOME
+// ─────────────────────────────────────────
+function saveNewIncome() {
   const date = document.getElementById('f-date').value;
   const desc = document.getElementById('f-desc').value.trim();
   const inv  = document.getElementById('f-inv').value.trim();
   const cust = document.getElementById('f-cust').value.trim();
   const net  = parseFloat(document.getElementById('f-net').value) || 0;
+  const ust  = parseFloat(document.getElementById('f-ust').value) || 0;
   const cat  = document.getElementById('f-cat').value;
   const st   = document.getElementById('f-status').value;
+  const note = document.getElementById('f-note').value.trim();
   if (!date || !desc) { alert('Bitte Datum und Beschreibung ausfüllen.'); return; }
   state.income.push({
     id:'i'+Date.now(), date, invoice:inv, desc, customer:cust,
-    amount_net:net, ust:0, amount_gross:net, category:cat, status:st
+    amount_net:net, ust, amount_gross:net+ust, category:cat, status:st, note
   });
-  saveState(); closeModal();
-  renderIncome(); renderInvoices(); renderOverview();
+  saveState(); closeModal(); renderAll();
 }
 
 // ─────────────────────────────────────────
-// EXPORT
+// SAVE — EDIT EXPENSE
+// ─────────────────────────────────────────
+function saveEditExpense(id) {
+  const e = state.expenses.find(x=>x.id===id);
+  if (!e) return;
+  e.date     = document.getElementById('f-date').value;
+  e.desc     = document.getElementById('f-desc').value.trim();
+  e.vendor   = document.getElementById('f-vendor').value.trim();
+  e.category = document.getElementById('f-cat').value;
+  e.note     = document.getElementById('f-note').value.trim();
+  const usd  = document.getElementById('f-usd').value;
+  const eur  = document.getElementById('f-eur').value;
+  e.amount_usd = usd !== '' ? parseFloat(usd) : null;
+  e.amount_eur = eur !== '' ? parseFloat(eur) : null;
+  saveState(); closeModal(); renderAll();
+}
+
+// ─────────────────────────────────────────
+// SAVE — EDIT INCOME
+// ─────────────────────────────────────────
+function saveEditIncome(id) {
+  const i = state.income.find(x=>x.id===id);
+  if (!i) return;
+  i.date         = document.getElementById('f-date').value;
+  i.invoice      = document.getElementById('f-inv').value.trim();
+  i.desc         = document.getElementById('f-desc').value.trim();
+  i.customer     = document.getElementById('f-cust').value.trim();
+  i.amount_net   = parseFloat(document.getElementById('f-net').value) || 0;
+  i.ust          = parseFloat(document.getElementById('f-ust').value) || 0;
+  i.amount_gross = parseFloat(document.getElementById('f-gross').value) || (i.amount_net + i.ust);
+  i.category     = document.getElementById('f-cat').value;
+  i.status       = document.getElementById('f-status').value;
+  i.note         = document.getElementById('f-note').value.trim();
+  saveState(); closeModal(); renderAll();
+}
+
+// ─────────────────────────────────────────
+// RENDER ALL
+// ─────────────────────────────────────────
+function renderAll() {
+  renderOverview();
+  renderIncome();
+  renderExpenses();
+  renderInvoices();
+  if (document.getElementById('tab-eur').classList.contains('active')) renderEUR();
+}
+
+// ─────────────────────────────────────────
+// EÜR
+// ─────────────────────────────────────────
+function saveEurOverrides() {
+  state.eurOverrides = {
+    incomeAdj:  parseFloat(document.getElementById('eur-adj-income').value)   || 0,
+    expenseAdj: parseFloat(document.getElementById('eur-adj-expenses').value) || 0,
+    note:       document.getElementById('eur-adj-note').value
+  };
+  saveState();
+  renderEUR();
+}
+
+function loadEurOverrides() {
+  const o = state.eurOverrides || {};
+  const ei = document.getElementById('eur-adj-income');
+  const ee = document.getElementById('eur-adj-expenses');
+  const en = document.getElementById('eur-adj-note');
+  if (ei) ei.value = o.incomeAdj  || '';
+  if (ee) ee.value = o.expenseAdj || '';
+  if (en) en.value = o.note       || '';
+}
+
+function renderEUR() {
+  const year  = document.getElementById('eurYear').value;
+  const month = document.getElementById('eurMonth').value;
+  const mNames = ['','Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+  const filt = item => {
+    const d = (item.date||'').split('-');
+    if (d[0] !== year) return false;
+    if (month !== 'all' && parseInt(d[1]) !== parseInt(month)) return false;
+    return true;
+  };
+
+  const fExp = state.expenses.filter(filt);
+  const fInc = state.income.filter(filt);
+
+  const o = state.eurOverrides || {};
+  const incAdj  = parseFloat(o.incomeAdj)  || 0;
+  const expAdj  = parseFloat(o.expenseAdj) || 0;
+
+  const incBase  = fInc.reduce((s,i)=>s+(i.amount_gross||0),0);
+  const expBase  = fExp.reduce((s,e)=>{const v=eurAmt(e);return v!==null?s+v:s;},0);
+  const incTotal = incBase + incAdj;
+  const expTotal = expBase + expAdj;
+  const profit   = incTotal - expTotal;
+  const period   = month === 'all' ? `Gesamtjahr ${year}` : `${mNames[parseInt(month)]} ${year}`;
+
+  const catMap = {};
+  fExp.forEach(e=>{const v=eurAmt(e);if(v!==null)catMap[e.category]=(catMap[e.category]||0)+v;});
+
+  const catRows = Object.entries(catMap).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>
+    `<div class="eur-cat-item"><span>• ${cat}</span><span class="amount-negative">−€${val.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})}</span></div>`
+  ).join('');
+
+  const noAmt = fExp.filter(e=>eurAmt(e)===null).length;
+
+  document.getElementById('eurContainer').innerHTML = `
+    <div class="eur-header">
+      <h2>EINNAHMEN-ÜBERSCHUSS-RECHNUNG</h2>
+      <p>LeoLan Digital — ${period} — Kleinunternehmer gem. §19 UStG</p>
+    </div>
+
+    <div class="eur-section">
+      <div class="eur-line section-header-line"><span>A. BETRIEBSEINNAHMEN</span></div>
+      <div class="eur-line"><span>Umsatzerlöse (netto)</span><span class="${incBase>0?'amount-positive':'amount-neutral'}">€${incBase.toLocaleString('de-DE',{minimumFractionDigits:2})}</span></div>
+      ${incAdj !== 0 ? `<div class="eur-line"><span style="color:var(--orange)">⚙️ Manuelle Korrektur Einnahmen</span><span style="color:var(--orange)">${incAdj>=0?'+':''}€${Math.abs(incAdj).toLocaleString('de-DE',{minimumFractionDigits:2})}</span></div>` : ''}
+      <div class="eur-line"><span>Umsatzsteuer (§19 UStG — keine Pflicht)</span><span class="text-muted">€0,00</span></div>
+      <div class="eur-line" style="font-weight:700"><span>Summe Einnahmen</span><span class="${incTotal>0?'amount-positive':'amount-neutral'}">€${incTotal.toLocaleString('de-DE',{minimumFractionDigits:2})}</span></div>
+    </div>
+
+    <div class="eur-section">
+      <div class="eur-line section-header-line"><span>B. BETRIEBSAUSGABEN</span></div>
+      ${Object.entries(catMap).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>`
+      <div class="eur-line"><span>${cat}</span><span class="amount-negative">−€${val.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})}</span></div>`).join('')}
+      ${expAdj !== 0 ? `<div class="eur-line"><span style="color:var(--orange)">⚙️ Manuelle Korrektur Ausgaben</span><span style="color:var(--orange)">${expAdj>=0?'+':''}€${Math.abs(expAdj).toLocaleString('de-DE',{minimumFractionDigits:2})}</span></div>` : ''}
+      ${noAmt > 0 ? `<div class="eur-line"><span style="color:var(--orange)">⚠ ${noAmt} Position(en) ohne Betrag</span><span class="text-muted">n/a</span></div>` : ''}
+      <div class="eur-line" style="font-weight:700"><span>Summe Ausgaben</span><span class="amount-negative">−€${expTotal.toLocaleString('de-DE',{minimumFractionDigits:2})}</span></div>
+    </div>
+
+    <div class="eur-line total">
+      <span>${profit >= 0 ? '✅ Überschuss (Gewinn)' : '⚠️ Überschuss (Verlust)'}</span>
+      <span class="${profit>=0?'amount-positive':'amount-negative'}">${profit<0?'−':''}€${Math.abs(profit).toLocaleString('de-DE',{minimumFractionDigits:2})}</span>
+    </div>
+
+    ${catRows ? `<div class="eur-categories">
+      <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text-dim)">Ausgaben nach Kategorie</div>
+      ${catRows}
+    </div>` : ''}
+
+    ${o.note ? `<div style="margin-top:16px;padding:12px 16px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:8px;font-size:13px;color:var(--orange)">📝 Korrektur-Notiz: ${esc(o.note)}</div>` : ''}
+
+    <div style="margin-top:24px;padding:16px;background:var(--surface2);border-radius:8px;font-size:12px;color:var(--text-muted);line-height:1.8">
+      <strong>📌 Hinweise:</strong><br>
+      • USD-Beträge umgerechnet @ 1 USD = ${getUsdRate().toFixed(4)} EUR<br>
+      • Positionen IHK &amp; Gewerbeamt: Beträge noch nicht vollständig bekannt<br>
+      • Kleinunternehmer gem. §19 UStG → keine Umsatzsteuerausweisung<br>
+      • Diese EÜR dient als interne Übersicht. Bitte Steuerberater für offizielle Steuererklärung konsultieren.
+    </div>`;
+}
+
+// ─────────────────────────────────────────
+// CATEGORIES
+// ─────────────────────────────────────────
+function renderCategories() {
+  ['expense','income'].forEach(type=>{
+    const el = document.getElementById('catList'+type.charAt(0).toUpperCase()+type.slice(1));
+    if (!el) return;
+    el.innerHTML = (state.categories[type]||[]).map(cat=>
+      `<div class="cat-tag">${esc(cat)}<button class="cat-tag-remove" onclick="removeCategory('${type}','${esc(cat)}')" title="Löschen">×</button></div>`
+    ).join('');
+  });
+}
+
+function addCategory(type) {
+  const input = document.getElementById('catInput'+type.charAt(0).toUpperCase()+type.slice(1));
+  const val = input.value.trim();
+  if (!val) return;
+  if (!state.categories[type]) state.categories[type] = [];
+  if (state.categories[type].includes(val)) { alert('Kategorie existiert bereits.'); return; }
+  state.categories[type].push(val);
+  saveState();
+  input.value = '';
+  renderCategories();
+}
+
+function removeCategory(type, cat) {
+  if (!confirm(`Kategorie "${cat}" löschen?`)) return;
+  state.categories[type] = (state.categories[type]||[]).filter(c=>c!==cat);
+  saveState();
+  renderCategories();
+}
+
+// ─────────────────────────────────────────
+// SETTINGS
+// ─────────────────────────────────────────
+function saveSettings() {
+  state.settings = {
+    name:          document.getElementById('s-name').value,
+    owner:         document.getElementById('s-owner').value,
+    street:        document.getElementById('s-street').value,
+    city:          document.getElementById('s-city').value,
+    email:         document.getElementById('s-email').value,
+    phone:         document.getElementById('s-phone').value,
+    web:           document.getElementById('s-web').value,
+    year:          document.getElementById('s-year').value,
+    iban:          document.getElementById('s-iban').value,
+    bic:           document.getElementById('s-bic').value,
+    bank:          document.getElementById('s-bank').value,
+    accountHolder: document.getElementById('s-account-holder').value,
+    taxId:         document.getElementById('s-taxid').value,
+    vatId:         document.getElementById('s-vatid').value,
+    finanzamt:     document.getElementById('s-finanzamt').value,
+    steuerart:     document.getElementById('s-steuerart').value,
+    usdRate:       parseFloat(document.getElementById('s-usd-rate').value) || DEFAULT_USD_RATE,
+    currency:      document.getElementById('s-currency').value,
+  };
+  saveState();
+  // Show feedback
+  const btn = event.currentTarget;
+  const orig = btn.textContent;
+  btn.textContent = '✅ Gespeichert!';
+  setTimeout(()=>btn.textContent=orig, 2000);
+}
+
+function loadSettings() {
+  const s = state.settings || {};
+  const set = (id, val) => { const el=document.getElementById(id); if(el && val!==undefined && val!=='') el.value=val; };
+  set('s-name',          s.name);
+  set('s-owner',         s.owner);
+  set('s-street',        s.street);
+  set('s-city',          s.city);
+  set('s-email',         s.email);
+  set('s-phone',         s.phone);
+  set('s-web',           s.web);
+  set('s-year',          s.year);
+  set('s-iban',          s.iban);
+  set('s-bic',           s.bic);
+  set('s-bank',          s.bank);
+  set('s-account-holder',s.accountHolder);
+  set('s-taxid',         s.taxId);
+  set('s-vatid',         s.vatId);
+  set('s-finanzamt',     s.finanzamt);
+  set('s-steuerart',     s.steuerart);
+  if (s.usdRate)   set('s-usd-rate', s.usdRate);
+  if (s.currency)  set('s-currency', s.currency);
+}
+
+function resetAll() {
+  localStorage.removeItem('leolan_buch_v3');
+  location.reload();
+}
+
+// ─────────────────────────────────────────
+// EXPORT / IMPORT
 // ─────────────────────────────────────────
 function exportCSV(type) {
   let rows = [];
   if (type !== 'income') {
-    rows.push(['Typ','Datum','Beschreibung','Anbieter','Betrag (orig.)','Währung','Betrag EUR','Kategorie']);
+    rows.push(['Typ','Datum','Beschreibung','Anbieter','Betrag (orig.)','Währung','Betrag EUR','Kategorie','Notiz']);
     state.expenses.forEach(e=>{
       const ev = eurAmt(e);
-      rows.push(['Ausgabe',e.date,e.desc,e.vendor,
+      rows.push(['Ausgabe',e.date,e.desc,e.vendor||'',
         e.amount_usd||e.amount_eur||'',
         e.amount_usd?'USD':'EUR',
         ev!==null?ev.toFixed(2):'',
-        e.category]);
+        e.category, e.note||'']);
     });
     if (type==='all') rows.push([]);
   }
   if (type !== 'expenses') {
-    rows.push(['Typ','Datum','Rechnungsnr.','Beschreibung','Kunde','Netto EUR','Brutto EUR','Kategorie','Status']);
-    state.income.forEach(i=>rows.push(['Einnahme',i.date,i.invoice,i.desc,i.customer||'',
-      i.amount_net.toFixed(2),i.amount_gross.toFixed(2),i.category,i.status]));
+    rows.push(['Typ','Datum','Rechnungsnr.','Beschreibung','Kunde','Netto EUR','USt','Brutto EUR','Kategorie','Status','Notiz']);
+    state.income.forEach(i=>rows.push([
+      'Einnahme',i.date,i.invoice,i.desc,i.customer||'',
+      i.amount_net.toFixed(2),(i.ust||0).toFixed(2),i.amount_gross.toFixed(2),
+      i.category,i.status,i.note||'']));
   }
   const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
   const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
@@ -993,11 +1829,98 @@ function exportCSV(type) {
 }
 
 function exportJSON() {
-  const json = JSON.stringify({expenses:state.expenses,income:state.income,exportedAt:new Date().toISOString()},null,2);
+  const data = {
+    expenses: state.expenses,
+    income:   state.income,
+    categories: state.categories,
+    eurOverrides: state.eurOverrides,
+    settings: state.settings,
+    exportedAt: new Date().toISOString()
+  };
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download = 'leolan-buchhaltung-backup-2026.json';
   a.click();
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.expenses || !data.income) { alert('Ungültige Datei.'); return; }
+      if (!confirm(`Backup vom ${data.exportedAt||'?'} importieren? Aktuelle Daten werden ÜBERSCHRIEBEN.`)) return;
+      state.expenses     = data.expenses;
+      state.income       = data.income;
+      state.categories   = data.categories   || JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      state.eurOverrides = data.eurOverrides  || {};
+      state.settings     = data.settings      || {};
+      saveState();
+      loadSettings();
+      renderAll();
+      alert('✅ Import erfolgreich!');
+    } catch(err) { alert('Fehler beim Importieren: ' + err.message); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ─────────────────────────────────────────
+// ELSTER XML
+// ─────────────────────────────────────────
+function generateElsterEUER(event) {
+  const year = document.getElementById('elsterYear').value;
+  const fInc = state.income.filter(i => i.date && i.date.startsWith(year));
+  const fExp = state.expenses.filter(e => e.date && e.date.startsWith(year));
+  const income   = fInc.reduce((s, i) => s + (i.amount_gross || 0), 0);
+  const expenses = fExp.reduce((s, e) => { const v = eurAmt(e); return v !== null ? s + v : s; }, 0);
+  const profit   = income - expenses;
+  const now = new Date();
+  const ts  = now.toISOString().replace(/[-:T]/g,'').slice(0,14);
+  const s   = state.settings || {};
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<!-- ELSTER EÜR Export — ${s.name||'LeoLan Digital'} — generiert ${now.toLocaleDateString('de-DE')} -->
+<Elster xmlns="http://www.elster.de/elsterxml/schema/v12">
+  <TransferHeader>
+    <Verfahren>ElsterAnmeldung</Verfahren>
+    <DatenArt>EUE</DatenArt>
+    <Vorgang>send-Auth</Vorgang>
+    <Erstellungsdatum>${ts}</Erstellungsdatum>
+  </TransferHeader>
+  <DatenTeil>
+    <Nutzdatenblock>
+      <NutzdatenHeader>
+        <Hersteller>
+          <ProduktName>LeoLan Buchhaltung</ProduktName>
+          <ProduktVersion>2026.2</ProduktVersion>
+        </Hersteller>
+      </NutzdatenHeader>
+      <Nutzdaten>
+        <Anmeldungssteuern art="EUE" zeitraum="${year}">
+          <Kz22>${income.toFixed(2)}</Kz22>
+          <Kz23>${expenses.toFixed(2)}</Kz23>
+          <Kz24>${profit.toFixed(2)}</Kz24>
+          <Kz95>1</Kz95>
+        </Anmeldungssteuern>
+      </Nutzdaten>
+    </Nutzdatenblock>
+  </DatenTeil>
+</Elster>`;
+
+  const blob = new Blob([xml], { type: 'application/xml;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ELSTER_EUeR_${year}_LeoLan.xml`;
+  a.click();
+
+  const btn = event.currentTarget;
+  const orig = btn.textContent;
+  btn.textContent = '✅ XML heruntergeladen!';
+  btn.disabled = true;
+  setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 2500);
 }
 
 function printEUR() {
@@ -1008,16 +1931,53 @@ function printEUR() {
 // ─────────────────────────────────────────
 // INIT
 // ─────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', ()=>{
+document.addEventListener('DOMContentLoaded', () => {
   const now = new Date();
   document.getElementById('headerDate').textContent =
     `GJ ${now.getFullYear()} | Stand: ${now.toLocaleDateString('de-DE')}`;
-  renderOverview();
-  renderIncome();
-  renderExpenses();
-  renderInvoices();
-  renderEUR();
+  loadSettings();
+  loadEurOverrides();
+  renderCategories();
+  renderAll();
 });
 </script>
+
+<script>
+// Live-Wechselkurs von exchangerate-api.com (kostenlos, kein API-Key nötig)
+async function fetchLiveUsdRate() {
+  try {
+    const r = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+    if (!r.ok) throw new Error('API Fehler');
+    const data = await r.json();
+    const rate = data.rates?.EUR;
+    if (rate && rate > 0) {
+      // Rate in Einstellungen anzeigen
+      const el = document.getElementById('s-usd-rate');
+      if (el) el.value = rate.toFixed(4);
+      // Hint aktualisieren
+      const hint = el?.nextElementSibling;
+      if (hint) hint.textContent = '✅ Live-Kurs: 1 USD ≈ ' + rate.toFixed(4) + ' EUR (gerade abgerufen)';
+      // State aktualisieren
+      if (typeof state !== 'undefined') {
+        state.usdRate = rate;
+        localStorage.setItem('leolan_usd_rate', rate.toString());
+        if (typeof renderAll === 'function') renderAll();
+      }
+      console.log('USD/EUR Live-Kurs:', rate);
+    }
+  } catch(e) {
+    console.warn('Wechselkurs konnte nicht abgerufen werden:', e.message);
+    // Fallback: gespeicherter oder Standard-Kurs bleibt
+  }
+}
+
+// Beim Start live abrufen
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(fetchLiveUsdRate, 1000); // 1 Sekunde nach Load
+  // Alle 30 Minuten aktualisieren
+  setInterval(fetchLiveUsdRate, 30 * 60 * 1000);
+});
+</script>
+
 </body>
 </html>
